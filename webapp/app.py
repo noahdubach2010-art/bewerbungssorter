@@ -9,6 +9,7 @@ import os
 import posixpath
 import re
 import uuid
+import zlib
 from collections import Counter
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -546,76 +547,425 @@ def _validate_uploaded_pdfs(files: List[Any], max_upload_mb: int) -> List[tuple[
     return validated_files
 
 
+_GROUPING_STOPWORDS = {
+    "lebenslauf",
+    "curriculum",
+    "vitae",
+    "cv",
+    "zertifikat",
+    "zertifikate",
+    "certificate",
+    "cert",
+    "diplom",
+    "diplomierte",
+    "diplomierter",
+    "motivationsschreiben",
+    "anschreiben",
+    "motivation",
+    "zeugnis",
+    "arbeitszeugnis",
+    "kurzprofil",
+    "bewerbung",
+    "bewerbungsunterlagen",
+    "unterlagen",
+    "dossier",
+    "bescheinigung",
+    "qualifikation",
+    "pruefungsdokument",
+    "dokument",
+    "dokumente",
+    "minimales",
+    "allgemeine",
+    "persoenliche",
+    "daten",
+    "beruflicher",
+    "werdegang",
+    "ausbildung",
+    "abschluesse",
+    "fachkompetenzen",
+    "kompetenzen",
+    "kenntnisse",
+    "faehigkeiten",
+    "sprachen",
+    "referenzen",
+    "seite",
+    "vertraulich",
+    "telefon",
+    "tel",
+    "mail",
+    "email",
+    "adresse",
+    "wohnort",
+    "beilage",
+    "beilagen",
+    "betreff",
+    "datum",
+    "als",
+    "fuer",
+    "mit",
+    "bei",
+    "und",
+    "von",
+    "zur",
+    "zum",
+    "der",
+    "die",
+    "das",
+    "ein",
+    "eine",
+    "amazon",
+    "web",
+    "services",
+    "training",
+    "certification",
+    "python",
+    "institute",
+    "openedg",
+    "switzerland",
+    "sap",
+    "global",
+    "bildungszentrum",
+    "gesundheit",
+    "soziales",
+    "kanton",
+    "solothurn",
+    "schweiz",
+    "zuerich",
+    "bern",
+    "basel",
+    "olten",
+    "grenchen",
+    "biel",
+    "langenthal",
+    "ag",
+    "gmbh",
+    "sehr",
+    "geehrte",
+    "damen",
+    "herren",
+    "freundliche",
+    "gruesse",
+    "senior",
+    "junior",
+    "cloud",
+    "devops",
+    "engineer",
+    "developer",
+    "dipl",
+    "pflegefachfrau",
+    "pflegefachmann",
+    "pflegefachperson",
+    "fachmann",
+    "fachfrau",
+    "kaufmaennischer",
+    "kaufmaennische",
+    "sachbearbeiter",
+    "sachbearbeiterin",
+    "empfangsmitarbeiterin",
+    "empfang",
+    "koch",
+    "security",
+    "analyst",
+    "aws",
+    "hf",
+    "fage",
+    "efz",
+    "kv",
+    "top",
+    "kandidat",
+    "kandidatin",
+    "nachpruefung",
+    "absage",
+    "unvollstaendig",
+    "prompt",
+    "injection",
+    "leerer",
+    "info",
+    "noreply",
+    "no",
+    "reply",
+    "hr",
+    "personalabteilung",
+}
+
+_PDF_STREAM_RE = re.compile(rb"stream\r?\n(.*?)\r?\n?endstream", re.DOTALL)
+_PDF_TEXT_LITERAL_RE = re.compile(r"\(([^()\\]*(?:\\.[^()\\]*)*)\)")
+_EMAIL_RE = re.compile(r"\b([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})\b")
+
+
+def _normalize_person_token(text: str) -> str:
+    """Normalize text for accent-insensitive person matching."""
+    lowered = text.lower()
+    for src, dst in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
+        lowered = lowered.replace(src, dst)
+    return re.sub(r"\s+", " ", lowered).strip()
+
+
+def _extract_pdf_text_for_grouping(pdf_bytes: bytes) -> str:
+    """Extract readable text from first 3 PDF pages with a pure-Python fallback."""
+    parts: List[str] = []
+    try:
+        from pypdf import PdfReader  # type: ignore
+
+        reader = PdfReader(io.BytesIO(pdf_bytes))
+        for page in reader.pages[:3]:
+            extracted = page.extract_text() or ""
+            if extracted.strip():
+                parts.append(extracted)
+    except Exception:
+        pass
+
+    chunks: List[bytes] = [pdf_bytes]
+    for match in _PDF_STREAM_RE.finditer(pdf_bytes):
+        raw_stream = match.group(1)
+        for candidate in (raw_stream, raw_stream.strip(b"\r\n")):
+            for wbits in (zlib.MAX_WBITS, -zlib.MAX_WBITS):
+                try:
+                    chunks.append(zlib.decompress(candidate, wbits))
+                    break
+                except Exception:
+                    continue
+
+    fallback_lines: List[str] = []
+    for chunk in chunks:
+        latin = chunk.decode("latin-1", errors="ignore")
+        literals = [
+            m.replace("\\(", "(").replace("\\)", ")").replace("\\\\", "\\")
+            for m in _PDF_TEXT_LITERAL_RE.findall(latin)
+        ]
+        if literals:
+            fallback_lines.extend(literals)
+        elif not parts:
+            fallback_lines.append(latin)
+
+    combined = "\n".join(parts + fallback_lines)
+    return re.sub(r"\s+", " ", combined).strip()
+
+
+def _is_plausible_person_name(norm_name: str) -> bool:
+    words = [w for w in re.split(r"[\s-]+", norm_name) if w]
+    if not (2 <= len(words) <= 3):
+        return False
+    if any(len(w) < 2 or not w.isalpha() for w in words):
+        return False
+    if any(w in _GROUPING_STOPWORDS for w in words):
+        return False
+    return True
+
+
+def _extract_person_identity(safe_name: str, pdf_text: str) -> Dict[str, Any]:
+    """Extract emails, likely full names, and normalized text for multi-person upload grouping."""
+    emails = {m.lower() for m in _EMAIL_RE.findall(pdf_text)}
+    text_names: set[str] = set()
+    primary_name: Optional[str] = None
+
+    def _add_name(raw: str, set_primary: bool = False) -> None:
+        nonlocal primary_name
+        norm = _normalize_person_token(re.sub(r"[^A-Za-zÄÖÜäöüßÉÈÀéèà\s-]", " ", raw))
+        if _is_plausible_person_name(norm):
+            text_names.add(norm)
+            if set_primary and primary_name is None:
+                primary_name = norm
+
+    patterns = (
+        r"(?:LEBENSLAUF|Lebenslauf|CURRICULUM\s+VITAE)\s*[-–:|]\s*([A-ZÄÖÜ][A-Za-zÄÖÜäöüßÉÈÀéèà-]+(?:\s+[A-ZÄÖÜ][A-Za-zÄÖÜäöüßÉÈÀéèà-]+){1,2})",
+        r"Hiermit\s+wird\s+best[äa]tigt,\s*dass\s+([A-ZÄÖÜ][a-zäöüßéèà-]+\s+[A-ZÄÖÜ][a-zäöüßéèà-]+(?:\s+[A-ZÄÖÜ][a-zäöüßéèà-]+)?)",
+        r"(?:Freundliche\s+Gr[üu](?:sse|ße)|Mit\s+freundlichen\s+Gr[üu](?:ssen|ßen))\s+([A-ZÄÖÜ][a-zäöüßéèà-]+\s+[A-ZÄÖÜ][a-zäöüßéèà-]+)",
+        r"(?:Name|Bewerber(?:in)?|Kandidat(?:in)?)\s*:\s*([A-ZÄÖÜ][A-Za-zÄÖÜäöüßÉÈÀéèà-]+\s+[A-ZÄÖÜ][A-Za-zÄÖÜäöüßÉÈÀéèà-]+)",
+    )
+    for pat in patterns:
+        for match in re.findall(pat, pdf_text):
+            _add_name(match, set_primary=True)
+
+    # Header block check in the first ~300 characters (Title Case or ALL-CAPS)
+    header_slice = pdf_text[:320]
+    for pat in (
+        r"\b([A-ZÄÖÜ]{2,}\s+[A-ZÄÖÜ]{2,})\b",
+        r"\b([A-ZÄÖÜ][a-zäöüßéèà]{1,20}\s+[A-ZÄÖÜ][a-zäöüßéèà]{1,20})\b",
+    ):
+        for match in re.findall(pat, header_slice):
+            _add_name(match, set_primary=True)
+
+    for email in sorted(emails):
+        local = email.split("@", 1)[0]
+        parts = [p for p in re.split(r"[._-]+", local) if p]
+        if len(parts) == 2 and all(p.isalpha() and len(p) >= 2 for p in parts):
+            _add_name(" ".join(parts), set_primary=False)
+
+    stem = safe_name[:-4] if safe_name.lower().endswith(".pdf") else safe_name
+    tokens = [
+        _normalize_person_token(tok)
+        for tok in re.split(r"[_\-\s.]+", stem)
+        if tok and not tok.isdigit()
+    ]
+    name_tokens = [t for t in tokens if t.isalpha() and len(t) >= 2 and t not in _GROUPING_STOPWORDS]
+    filename_name: Optional[str] = None
+    if 2 <= len(name_tokens) <= 3:
+        candidate_fn = " ".join(name_tokens)
+        if _is_plausible_person_name(candidate_fn):
+            filename_name = candidate_fn
+            if primary_name is None:
+                primary_name = candidate_fn
+
+    all_names = set(text_names)
+    if filename_name:
+        all_names.add(filename_name)
+
+    return {
+        "emails": emails,
+        "names": all_names,
+        "primary_name": primary_name,
+        "norm_text": _normalize_person_token(pdf_text),
+    }
+
+
+def _group_uploaded_pdfs_by_person(
+    validated_files: List[tuple[str, bytes]],
+) -> List[List[tuple[str, bytes]]]:
+    """Group multi-file uploads by detected applicant identity while separating distinct people."""
+    n = len(validated_files)
+    if n <= 1:
+        return [validated_files]
+
+    identities = [
+        _extract_person_identity(safe_name, _extract_pdf_text_for_grouping(content))
+        for safe_name, content in validated_files
+    ]
+
+    parent = list(range(n))
+
+    def find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a: int, b: int) -> None:
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[max(ra, rb)] = min(ra, rb)
+
+    for i in range(n):
+        for j in range(i + 1, n):
+            id_i, id_j = identities[i], identities[j]
+            # Explicit conflict guard: different emails or different primary names without shared identity
+            if id_i["emails"] and id_j["emails"] and id_i["emails"].isdisjoint(id_j["emails"]):
+                continue
+            p_i, p_j = id_i["primary_name"], id_j["primary_name"]
+            if p_i and p_j and p_i != p_j and p_i not in id_j["names"] and p_j not in id_i["names"]:
+                continue
+
+            same_email = bool(id_i["emails"] & id_j["emails"])
+            same_name = bool(id_i["names"] & id_j["names"])
+            cross_text_match = False
+            if not (same_email or same_name):
+                for name in id_i["names"]:
+                    if re.search(rf"\b{re.escape(name)}\b", id_j["norm_text"]):
+                        cross_text_match = True
+                        break
+                if not cross_text_match:
+                    for name in id_j["names"]:
+                        if re.search(rf"\b{re.escape(name)}\b", id_i["norm_text"]):
+                            cross_text_match = True
+                            break
+
+            if same_email or same_name or cross_text_match:
+                union(i, j)
+
+    grouped: Dict[int, List[tuple[str, bytes]]] = {}
+    for idx, item in enumerate(validated_files):
+        root = find(idx)
+        grouped.setdefault(root, []).append(item)
+
+    return list(grouped.values())
+
+
 @app.post("/api/upload")
 def upload_pdfs() -> Response:
     settings = _resolve_settings()
     s3_client = get_s3_client(settings)
     files = [f for f in request.files.getlist("files") if f and (f.filename or f.stream)]
     validated_files = _validate_uploaded_pdfs(files, settings.max_upload_mb)
-    bundle = _parse_bool(request.form.get("bundle"), default=True)
+
+    upload_mode = (request.form.get("upload_mode") or "").strip().lower()
+    if upload_mode not in {"auto", "bundle", "single"}:
+        bundle = _parse_bool(request.form.get("bundle"), default=True)
+        upload_mode = "bundle" if bundle else "single"
+
+    if upload_mode == "bundle":
+        groups = [validated_files]
+    elif upload_mode == "single":
+        groups = [[item] for item in validated_files]
+    else:
+        groups = _group_uploaded_pdfs_by_person(validated_files)
 
     uploaded = []
-    if bundle and len(validated_files) > 1:
+    for group in groups:
         candidate_id = str(uuid.uuid4())
-        doc_keys: List[str] = []
-        filenames: List[str] = []
-        used_names: set[str] = set()
+        if len(group) > 1:
+            doc_keys: List[str] = []
+            filenames: List[str] = []
+            used_names: set[str] = set()
 
-        for idx, (safe_name, content) in enumerate(validated_files, start=1):
-            unique_name = safe_name if safe_name not in used_names else f"{idx}_{safe_name}"
-            used_names.add(unique_name)
-            doc_key = f"documents/{candidate_id}/{unique_name}"
+            for idx, (safe_name, content) in enumerate(group, start=1):
+                unique_name = safe_name if safe_name not in used_names else f"{idx}_{safe_name}"
+                used_names.add(unique_name)
+                doc_key = f"documents/{candidate_id}/{unique_name}"
+                s3_client.upload_fileobj(
+                    io.BytesIO(content),
+                    settings.s3_bucket_name,
+                    doc_key,
+                    ExtraArgs={"ContentType": "application/pdf"},
+                )
+                doc_keys.append(doc_key)
+                filenames.append(unique_name)
+
+            manifest_key = f"{EINGANG_PREFIX}{candidate_id}_bundle.json"
+            manifest_body = json.dumps(
+                {"candidate_id": candidate_id, "documents": doc_keys},
+                ensure_ascii=False,
+            ).encode("utf-8")
+            s3_client.put_object(
+                Bucket=settings.s3_bucket_name,
+                Key=manifest_key,
+                Body=manifest_body,
+                ContentType="application/json",
+            )
+            uploaded.append(
+                {
+                    "candidate_id": candidate_id,
+                    "filename": ", ".join(filenames),
+                    "documents_count": len(filenames),
+                    "s3_key": manifest_key,
+                    "status": "UPLOADED",
+                }
+            )
+        else:
+            safe_name, content = group[0]
+            s3_key = f"{EINGANG_PREFIX}{candidate_id}_{safe_name}"
             s3_client.upload_fileobj(
                 io.BytesIO(content),
                 settings.s3_bucket_name,
-                doc_key,
+                s3_key,
                 ExtraArgs={"ContentType": "application/pdf"},
             )
-            doc_keys.append(doc_key)
-            filenames.append(unique_name)
+            uploaded.append(
+                {
+                    "candidate_id": candidate_id,
+                    "filename": safe_name,
+                    "documents_count": 1,
+                    "s3_key": s3_key,
+                    "status": "UPLOADED",
+                }
+            )
 
-        manifest_key = f"{EINGANG_PREFIX}{candidate_id}_bundle.json"
-        manifest_body = json.dumps(
-            {"candidate_id": candidate_id, "documents": doc_keys},
-            ensure_ascii=False,
-        ).encode("utf-8")
-        s3_client.put_object(
-            Bucket=settings.s3_bucket_name,
-            Key=manifest_key,
-            Body=manifest_body,
-            ContentType="application/json",
-        )
-        uploaded.append(
-            {
-                "candidate_id": candidate_id,
-                "filename": ", ".join(filenames),
-                "documents_count": len(filenames),
-                "s3_key": manifest_key,
-                "status": "UPLOADED",
-            }
-        )
-        return jsonify({"uploaded": uploaded})
-
-    for safe_name, content in validated_files:
-        candidate_id = str(uuid.uuid4())
-        s3_key = f"{EINGANG_PREFIX}{candidate_id}_{safe_name}"
-        s3_client.upload_fileobj(
-            io.BytesIO(content),
-            settings.s3_bucket_name,
-            s3_key,
-            ExtraArgs={"ContentType": "application/pdf"},
-        )
-        uploaded.append(
-            {
-                "candidate_id": candidate_id,
-                "filename": safe_name,
-                "documents_count": 1,
-                "s3_key": s3_key,
-                "status": "UPLOADED",
-            }
-        )
-
-    return jsonify({"uploaded": uploaded})
+    return jsonify(
+        {
+            "uploaded": uploaded,
+            "upload_mode": upload_mode,
+            "profiles_count": len(uploaded),
+        }
+    )
 
 
 def _must_criteria_satisfied(item: Dict[str, Any]) -> bool:

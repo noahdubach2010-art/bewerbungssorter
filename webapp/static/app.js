@@ -31,7 +31,7 @@ const state = {
   onlyMustMet: false,
   onlyInjection: false,
   blindMode: false,
-  bundleMode: true,
+  uploadMode: "auto",
   pendingIds: new Map(),
   pollTimer: null,
   progressTickTimer: null,
@@ -104,6 +104,7 @@ const navProfile = document.getElementById("nav-profile");
 const navRai = document.getElementById("nav-rai");
 const sidebarActiveProfileBtn = document.getElementById("sidebar-active-profile-btn");
 const sidebarBiasDot = document.getElementById("sidebar-bias-dot");
+const modeAutoBtn = document.getElementById("mode-auto");
 const modeBundleBtn = document.getElementById("mode-bundle");
 const modeBatchBtn = document.getElementById("mode-batch");
 const uploadModeHint = document.getElementById("upload-mode-hint");
@@ -528,19 +529,22 @@ function setExplorerMode(mode) {
   renderCurrentView();
 }
 
-function setBundleMode(isBundle) {
-  state.bundleMode = isBundle;
-  modeBundleBtn.className = isBundle
-    ? "upload-mode-btn h-7 px-3 rounded-full text-xs font-semibold bg-slate-900 text-white transition-all"
-    : "upload-mode-btn h-7 px-3 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition-all";
-  modeBatchBtn.className = !isBundle
-    ? "upload-mode-btn h-7 px-3 rounded-full text-xs font-semibold bg-slate-900 text-white transition-all"
-    : "upload-mode-btn h-7 px-3 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition-all";
+function setUploadMode(mode) {
+  const normalized = ["auto", "bundle", "single"].includes(mode) ? mode : "auto";
+  state.uploadMode = normalized;
+  const activeClass = "upload-mode-btn h-7 px-3 rounded-full text-xs font-semibold bg-slate-900 text-white transition-all";
+  const idleClass = "upload-mode-btn h-7 px-3 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition-all";
+  if (modeAutoBtn) modeAutoBtn.className = normalized === "auto" ? activeClass : idleClass;
+  modeBundleBtn.className = normalized === "bundle" ? activeClass : idleClass;
+  modeBatchBtn.className = normalized === "single" ? activeClass : idleClass;
 
   const maxMb = uploadModeHint.dataset.maxMb || "15";
-  uploadModeHint.textContent = isBundle
-    ? `1 Profil · Max. ${maxMb} MB`
-    : `Einzel-PDFs · Max. ${maxMb} MB`;
+  const hintMap = {
+    auto: `Auto (erkennt Personen) · Max. ${maxMb} MB`,
+    bundle: `1 Profil · Max. ${maxMb} MB`,
+    single: `Einzel-PDFs · Max. ${maxMb} MB`,
+  };
+  uploadModeHint.textContent = hintMap[normalized];
 }
 
 function toggleBlindMode() {
@@ -2208,7 +2212,8 @@ async function uploadFiles(fileList) {
   }
 
   const formData = new FormData();
-  formData.append("bundle", state.bundleMode ? "true" : "false");
+  formData.append("upload_mode", state.uploadMode);
+  formData.append("bundle", state.uploadMode === "bundle" ? "true" : "false");
   for (const file of files) {
     formData.append("files", file);
   }
@@ -2222,8 +2227,9 @@ async function uploadFiles(fileList) {
   }
 
   const data = await res.json();
+  const uploadedItems = data.uploaded || [];
   const now = Date.now();
-  for (const item of data.uploaded || []) {
+  for (const item of uploadedItems) {
     state.pendingIds.set(item.candidate_id, {
       filename: item.filename,
       actionLabel: item.documents_count > 1 ? `${item.documents_count} PDFs` : "Neu",
@@ -2234,7 +2240,10 @@ async function uploadFiles(fileList) {
   }
   renderUploadQueue();
   ensureProgressTicker();
-  showToast(`${files.length} PDF(s) in eingang/ hochgeladen`, "info");
+  const toastMsg = uploadedItems.length > 1
+    ? `${files.length} PDF(s) → ${uploadedItems.length} Profile erkannt & in eingang/ hochgeladen`
+    : `${files.length} PDF(s) in eingang/ hochgeladen`;
+  showToast(toastMsg, "info");
   await fetchStats();
   schedulePendingPoll(1500);
 }
@@ -2531,8 +2540,9 @@ navApplications.addEventListener("click", () => switchView("applications"));
 navProfile.addEventListener("click", () => switchView("profile"));
 navRai.addEventListener("click", () => switchView("rai"));
 sidebarActiveProfileBtn.addEventListener("click", () => switchView("profile"));
-modeBundleBtn.addEventListener("click", () => setBundleMode(true));
-modeBatchBtn.addEventListener("click", () => setBundleMode(false));
+if (modeAutoBtn) modeAutoBtn.addEventListener("click", () => setUploadMode("auto"));
+modeBundleBtn.addEventListener("click", () => setUploadMode("bundle"));
+modeBatchBtn.addEventListener("click", () => setUploadMode("single"));
 viewModeListBtn.addEventListener("click", () => setExplorerMode("list"));
 viewModeKanbanBtn.addEventListener("click", () => setExplorerMode("kanban"));
 blindModeBtn.addEventListener("click", toggleBlindMode);

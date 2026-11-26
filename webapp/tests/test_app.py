@@ -1233,3 +1233,69 @@ def test_add_documents_to_existing_candidate_queues_bundle(mock_aws) -> None:
     )
     assert missing_res.status_code == 404
 
+
+def test_upload_auto_mode_groups_multiple_people_and_bundles_same_person(mock_aws) -> None:
+    s3, _ = mock_aws
+    client = app.test_client()
+    res = client.post(
+        "/api/upload",
+        data={
+            "upload_mode": "auto",
+            "files": [
+                (
+                    io.BytesIO(b"%PDF-1.7\nLEBENSLAUF - Lukas Meier\nE-Mail: lukas.meier@cloudmail.ch"),
+                    "01_lukas_meier_lebenslauf.pdf",
+                ),
+                (
+                    io.BytesIO(b"%PDF-1.7\nZERTIFIKAT\nHiermit wird best\xe4tigt, dass Lukas Meier AWS bestanden hat."),
+                    "aws_zertifikat.pdf",
+                ),
+                (
+                    io.BytesIO(b"%PDF-1.7\nLEBENSLAUF - Elena Keller\nE-Mail: elena.keller@swissdev.ch"),
+                    "01_elena_keller_lebenslauf.pdf",
+                ),
+                (
+                    io.BytesIO(b"%PDF-1.7\nLEBENSLAUF - Sandro Forrer\nE-Mail: sandro.forrer@olten-net.ch"),
+                    "04_sandro_forrer_lebenslauf.pdf",
+                ),
+            ],
+        },
+        content_type="multipart/form-data",
+    )
+    assert res.status_code == 200
+    body = res.get_json()
+    assert body["upload_mode"] == "auto"
+    assert body["profiles_count"] == 3
+    uploaded = body["uploaded"]
+    assert len(uploaded) == 3
+    assert uploaded[0]["documents_count"] == 2
+    assert uploaded[0]["s3_key"].endswith("_bundle.json")
+    assert "01_lukas_meier_lebenslauf.pdf" in uploaded[0]["filename"]
+    assert "aws_zertifikat.pdf" in uploaded[0]["filename"]
+    assert uploaded[1]["documents_count"] == 1
+    assert uploaded[2]["documents_count"] == 1
+    assert s3.upload_fileobj.call_count == 4
+    s3.put_object.assert_called_once()
+
+
+def test_upload_auto_mode_separates_unknown_pdfs(mock_aws) -> None:
+    s3, _ = mock_aws
+    client = app.test_client()
+    res = client.post(
+        "/api/upload",
+        data={
+            "upload_mode": "auto",
+            "files": [
+                (io.BytesIO(b"%PDF-1.7\nMinimales Dokument A"), "dok_a.pdf"),
+                (io.BytesIO(b"%PDF-1.7\nMinimales Dokument B"), "dok_b.pdf"),
+            ],
+        },
+        content_type="multipart/form-data",
+    )
+    assert res.status_code == 200
+    body = res.get_json()
+    assert body["profiles_count"] == 2
+    assert [u["documents_count"] for u in body["uploaded"]] == [1, 1]
+    assert s3.upload_fileobj.call_count == 2
+    s3.put_object.assert_not_called()
+

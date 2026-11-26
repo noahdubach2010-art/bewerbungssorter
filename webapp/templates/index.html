@@ -324,17 +324,24 @@
                   </span>
                 </div>
                 <span id="upload-mode-hint" data-max-mb="{{ max_upload_mb }}" class="hidden sm:inline-block text-[11px] font-medium text-slate-500 bg-white border border-[#e6e8ec] px-2.5 py-0.5 rounded-full shrink-0 tnum">
-                  1 Profil · Max. {{ max_upload_mb }} MB
+                  Auto (erkennt Personen) · Max. {{ max_upload_mb }} MB
                 </span>
               </div>
 
               <div class="inline-flex rounded-full border border-[#e6e8ec] bg-slate-100/80 p-0.5 shrink-0 self-start sm:self-auto" role="group" aria-label="Upload-Modus">
-                <button id="mode-bundle" type="button" data-bundle="true"
-                  class="upload-mode-btn h-7 px-3 rounded-full text-xs font-semibold bg-slate-900 text-white transition-all">
+                <button id="mode-auto" type="button" data-upload-mode="auto"
+                  class="upload-mode-btn h-7 px-3 rounded-full text-xs font-semibold bg-slate-900 text-white transition-all"
+                  title="Gruppiert zusammengehörige Dokumente pro Person automatisch">
+                  Auto
+                </button>
+                <button id="mode-bundle" type="button" data-upload-mode="bundle"
+                  class="upload-mode-btn h-7 px-3 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition-all"
+                  title="Alle ausgewählten PDFs zu einem einzigen Bewerberprofil bündeln">
                   1 Profil
                 </button>
-                <button id="mode-batch" type="button" data-bundle="false"
-                  class="upload-mode-btn h-7 px-3 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">
+                <button id="mode-batch" type="button" data-upload-mode="single"
+                  class="upload-mode-btn h-7 px-3 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition-all"
+                  title="Jedes PDF als eigenes Bewerberprofil anlegen">
                   Einzel-PDFs
                 </button>
               </div>
@@ -1156,6 +1163,6 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <script src="/static/app.js?v=7"></script>
+  <script src="/static/app.js?v=8"></script>
 </body>
 </html>

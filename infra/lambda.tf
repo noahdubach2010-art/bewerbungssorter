@@ -15,7 +15,7 @@ resource "aws_lambda_function" "processor" {
   architectures    = ["x86_64"]
   filename         = local.lambda_zip_path
   source_code_hash = filebase64sha256(local.lambda_zip_path)
-  timeout          = 60
+  timeout          = 100
   memory_size      = 512
 
   environment {
