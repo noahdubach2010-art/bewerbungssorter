@@ -1,0 +1,125 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.0 842.0] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 3920 >>
+stream
+0.280 0.280 0.380 rg
+0.0 755.0 595.0 87.0 re f
+0.850 0.350 0.150 rg
+0.0 750.0 595.0 5.0 re f
+1.000 1.000 1.000 rg
+BT /F2 20.0 Tf 45.0 805.0 Td (TIM SCHNEIDER) Tj ET
+0.900 0.940 0.980 rg
+BT /F1 12.0 Tf 45.0 785.0 Td (Junior Web- & Softwareentwickler) Tj ET
+0.800 0.860 0.940 rg
+BT /F3 9.0 Tf 45.0 765.0 Td (E-Mail: tim.schneider@biel-mail.ch | Tel: +41 77 555 44 33 | Biel/Bienne, Schweiz) Tj ET
+0.280 0.280 0.380 rg
+BT /F2 11.0 Tf 45.0 725.0 Td (KURZPROFIL) Tj ET
+0.800 0.820 0.850 RG
+0.8 w 45.0 721.0 m 550.0 721.0 l S
+0.200 0.200 0.200 rg
+BT /F1 9.5 Tf 45.0 707.0 Td (Motivierter Quereinsteiger nach erfolgreichem Absolvieren eines 6-monatigen Vollzeit-Coding-Bootcamps. Solide Grundlagen in Python, HTML/CSS und Frontend-Technologien. Sucht Junior-Einstiegsposition.) Tj ET
+0.280 0.280 0.380 rg
+BT /F2 11.0 Tf 45.0 683.0 Td (BERUFLICHER WERDEGANG) Tj ET
+0.800 0.820 0.850 RG
+0.8 w 45.0 679.0 m 550.0 679.0 l S
+0.300 0.300 0.300 rg
+BT /F2 9.5 Tf 45.0 665.0 Td (2023 - 2024) Tj ET
+0.100 0.100 0.100 rg
+BT /F2 9.5 Tf 160.0 665.0 Td (Fullstack Bootcamp Teilnehmer | CodeAcademy Bern) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 170.0 651.0 Td (-  6 Monate intensives Programmieren: Python-Grundlagen, Skripte, objektorientierte Ansätze) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 170.0 638.0 Td (-  Erstellung eines Abschluss-Webprojekts mit HTML, CSS, JavaScript und einfachem SQLite-Backend) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 170.0 625.0 Td (-  Versionsverwaltung im Team mit Git und GitHub) Tj ET
+0.300 0.300 0.300 rg
+BT /F2 9.5 Tf 45.0 606.0 Td (2019 - 2023) Tj ET
+0.100 0.100 0.100 rg
+BT /F2 9.5 Tf 160.0 606.0 Td (Kaufmännischer Sachbearbeiter | Retail Biel AG) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 170.0 592.0 Td (-  Kaufmännische Sachbearbeitung, Kundenkommunikation und Bestellabwicklung) Tj ET
+0.280 0.280 0.380 rg
+BT /F2 11.0 Tf 45.0 569.0 Td (AUSBILDUNG & ABSCHLÜSSE) Tj ET
+0.800 0.820 0.850 RG
+0.8 w 45.0 565.0 m 550.0 565.0 l S
+0.300 0.300 0.300 rg
+BT /F2 9.5 Tf 45.0 551.0 Td (2023 - 2024) Tj ET
+0.100 0.100 0.100 rg
+BT /F2 9.5 Tf 160.0 551.0 Td (Diplom Fullstack Software Development Bootcamp) Tj ET
+0.400 0.400 0.400 rg
+BT /F3 9.0 Tf 380.0 551.0 Td (CodeAcademy Bern \(600h\)) Tj ET
+0.300 0.300 0.300 rg
+BT /F2 9.5 Tf 45.0 536.0 Td (2015 - 2018) Tj ET
+0.100 0.100 0.100 rg
+BT /F2 9.5 Tf 160.0 536.0 Td (Kaufmann EFZ \(Profil E\)) Tj ET
+0.400 0.400 0.400 rg
+BT /F3 9.0 Tf 380.0 536.0 Td (Wirtschaftsmittelschule Biel) Tj ET
+0.280 0.280 0.380 rg
+BT /F2 11.0 Tf 45.0 515.0 Td (FACHKOMPETENZEN & ZERTIFIKATE) Tj ET
+0.800 0.820 0.850 RG
+0.8 w 45.0 511.0 m 550.0 511.0 l S
+0.200 0.200 0.200 rg
+BT /F2 9.0 Tf 45.0 497.0 Td (Programmiersprachen:) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 160.0 497.0 Td (Python \(Grundlagen & Standardbibliothek\), JavaScript \(Basics\)) Tj ET
+0.200 0.200 0.200 rg
+BT /F2 9.0 Tf 45.0 483.0 Td (Webtechnologien:) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 160.0 483.0 Td (HTML5, CSS3, JSON, Markdown) Tj ET
+0.200 0.200 0.200 rg
+BT /F2 9.0 Tf 45.0 469.0 Td (Datenbanken:) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 160.0 469.0 Td (SQLite \(einfache Tabellen und SELECT/INSERT-Abfragen\)) Tj ET
+0.200 0.200 0.200 rg
+BT /F2 9.0 Tf 45.0 455.0 Td (Entwicklungstools:) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 160.0 455.0 Td (Git, GitHub, VS Code) Tj ET
+0.200 0.200 0.200 rg
+BT /F2 9.0 Tf 45.0 441.0 Td (Lernziele / Ausstehend:) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 160.0 441.0 Td (Noch keine Erfahrung mit Docker, Flask/FastAPI im Produktionseinsatz, CI/CD) Tj ET
+0.200 0.200 0.200 rg
+BT /F2 9.0 Tf 45.0 427.0 Td (Sprachen:) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 160.0 427.0 Td (Deutsch \(Muttersprache\), Französisch \(B2 gut\), Englisch \(B1\)) Tj ET
+0.850 0.850 0.850 RG
+0.5 w 45.0 35.0 m 550.0 35.0 l S
+0.600 0.600 0.600 rg
+BT /F3 8.0 Tf 45.0 23.0 Td (Bewerbungsunterlagen - Vertraulich) Tj ET
+0.600 0.600 0.600 rg
+BT /F1 8.0 Tf 480.0 23.0 Td (Schweiz - Seite 1 / 1) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000265 00000 n 
+0000004237 00000 n 
+0000004334 00000 n 
+0000004436 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+4541
+%%EOF

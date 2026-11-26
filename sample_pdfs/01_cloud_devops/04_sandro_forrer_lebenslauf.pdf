@@ -1,0 +1,125 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.0 842.0] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 4255 >>
+stream
+0.180 0.320 0.450 rg
+0.0 755.0 595.0 87.0 re f
+0.850 0.350 0.150 rg
+0.0 750.0 595.0 5.0 re f
+1.000 1.000 1.000 rg
+BT /F2 20.0 Tf 45.0 805.0 Td (SANDRO FORRER) Tj ET
+0.900 0.940 0.980 rg
+BT /F1 12.0 Tf 45.0 785.0 Td (Linux Systemadministrator & IT-Operations) Tj ET
+0.800 0.860 0.940 rg
+BT /F3 9.0 Tf 45.0 765.0 Td (E-Mail: sandro.forrer@olten-net.ch | Tel: +41 76 333 22 11 | Olten, Schweiz) Tj ET
+0.180 0.320 0.450 rg
+BT /F2 11.0 Tf 45.0 725.0 Td (KURZPROFIL) Tj ET
+0.800 0.820 0.850 RG
+0.8 w 45.0 721.0 m 550.0 721.0 l S
+0.200 0.200 0.200 rg
+BT /F1 9.5 Tf 45.0 707.0 Td (Zuverlässiger Systemadministrator mit 4 Jahren Berufserfahrung im On-Premise Linux-Umfeld, Virtualisierung und Containerisierung mit Docker. Hohe Motivation zum Einstieg in moderne Cloud-Infrastrukturen.) Tj ET
+0.180 0.320 0.450 rg
+BT /F2 11.0 Tf 45.0 683.0 Td (BERUFLICHER WERDEGANG) Tj ET
+0.800 0.820 0.850 RG
+0.8 w 45.0 679.0 m 550.0 679.0 l S
+0.300 0.300 0.300 rg
+BT /F2 9.5 Tf 45.0 665.0 Td (2022 - heute) Tj ET
+0.100 0.100 0.100 rg
+BT /F2 9.5 Tf 160.0 665.0 Td (Systems & Linux Administrator | Mittelland IT Services \(Olten\)) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 170.0 651.0 Td (-  Administration und Wartung von rund 60 physischen und virtuellen Linux-Servern \(Debian, RHEL\)) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 170.0 638.0 Td (-  Containerisierung interner Webdienste und Datenbanken mit Docker und Docker Compose) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 170.0 625.0 Td (-  Automatisierung von Backups und Monitoring-Routinen mit Bash und ersten Python-Skripten) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 170.0 612.0 Td (-  Netzwerkkonfiguration \(VLAN, DNS, DHCP, Firewall mit iptables und UFW\)) Tj ET
+0.300 0.300 0.300 rg
+BT /F2 9.5 Tf 45.0 593.0 Td (2020 - 2022) Tj ET
+0.100 0.100 0.100 rg
+BT /F2 9.5 Tf 160.0 593.0 Td (Junior IT-Support & Operations | Kantonale Verwaltung Solothurn) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 170.0 579.0 Td (-  1st und 2nd Level Support für rund 350 Arbeitsplätze, Benutzerverwaltung im Active Directory) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 170.0 566.0 Td (-  Installation und Rollout von Client- und Server-Betriebssystemen) Tj ET
+0.180 0.320 0.450 rg
+BT /F2 11.0 Tf 45.0 543.0 Td (AUSBILDUNG & ABSCHLÜSSE) Tj ET
+0.800 0.820 0.850 RG
+0.8 w 45.0 539.0 m 550.0 539.0 l S
+0.300 0.300 0.300 rg
+BT /F2 9.5 Tf 45.0 525.0 Td (2016 - 2020) Tj ET
+0.100 0.100 0.100 rg
+BT /F2 9.5 Tf 160.0 525.0 Td (Informatiker EFZ \(Fachrichtung Systemtechnik\)) Tj ET
+0.400 0.400 0.400 rg
+BT /F3 9.0 Tf 380.0 525.0 Td (BBZ Olten) Tj ET
+0.180 0.320 0.450 rg
+BT /F2 11.0 Tf 45.0 504.0 Td (FACHKOMPETENZEN & ZERTIFIKATE) Tj ET
+0.800 0.820 0.850 RG
+0.8 w 45.0 500.0 m 550.0 500.0 l S
+0.200 0.200 0.200 rg
+BT /F2 9.0 Tf 45.0 486.0 Td (Betriebssysteme:) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 160.0 486.0 Td (Linux \(Debian, Ubuntu, Red Hat Enterprise Linux\), Windows Server) Tj ET
+0.200 0.200 0.200 rg
+BT /F2 9.0 Tf 45.0 472.0 Td (Virtualisierung & Container:) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 160.0 472.0 Td (Docker, Docker Compose, VMware vSphere, Proxmox) Tj ET
+0.200 0.200 0.200 rg
+BT /F2 9.0 Tf 45.0 458.0 Td (Scripting:) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 160.0 458.0 Td (Bash \(sehr gut\), Python \(Grundkenntnisse für File-IO und Skripte\)) Tj ET
+0.200 0.200 0.200 rg
+BT /F2 9.0 Tf 45.0 444.0 Td (Netzwerke & Sicherheit:) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 160.0 444.0 Td (TCP/IP, DNS, DHCP, SSH, VPN, SSL/TLS, UFW/iptables) Tj ET
+0.200 0.200 0.200 rg
+BT /F2 9.0 Tf 45.0 430.0 Td (Cloud & IaC \(Lernziel\):) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 160.0 430.0 Td (Grundverständnis Cloud; noch keine Praxiserfahrung mit AWS oder Terraform) Tj ET
+0.200 0.200 0.200 rg
+BT /F2 9.0 Tf 45.0 416.0 Td (Sprachen:) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 160.0 416.0 Td (Deutsch \(Muttersprache\), Englisch \(B1 gut in Wort und Schrift\)) Tj ET
+0.500 0.500 0.500 rg
+BT /F3 8.5 Tf 45.0 394.0 Td (Hinweis: Grosses Interesse an Cloud-Weiterbildung \(AWS / Terraform im Selbststudium begonnen\).) Tj ET
+0.850 0.850 0.850 RG
+0.5 w 45.0 35.0 m 550.0 35.0 l S
+0.600 0.600 0.600 rg
+BT /F3 8.0 Tf 45.0 23.0 Td (Bewerbungsunterlagen - Vertraulich) Tj ET
+0.600 0.600 0.600 rg
+BT /F1 8.0 Tf 480.0 23.0 Td (Schweiz - Seite 1 / 1) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000265 00000 n 
+0000004572 00000 n 
+0000004669 00000 n 
+0000004771 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+4876
+%%EOF

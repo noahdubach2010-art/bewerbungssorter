@@ -1,0 +1,95 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.0 842.0] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 2444 >>
+stream
+0.180 0.300 0.500 RG
+25.0 25.0 545.0 792.0 re S
+0.180 0.300 0.500 RG
+0.8 w 29.0 29.0 m 566.0 29.0 l S
+0.180 0.300 0.500 RG
+0.8 w 29.0 813.0 m 566.0 813.0 l S
+0.180 0.300 0.500 RG
+0.8 w 29.0 29.0 m 29.0 813.0 l S
+0.180 0.300 0.500 RG
+0.8 w 566.0 29.0 m 566.0 813.0 l S
+0.180 0.300 0.500 rg
+BT /F2 13.0 Tf 180.0 750.0 Td (SAP GLOBAL CERTIFICATION SERVICES) Tj ET
+0.800 0.500 0.100 RG
+1.0 w 160.0 738.0 m 435.0 738.0 l S
+0.150 0.150 0.150 rg
+BT /F2 24.0 Tf 195.0 690.0 Td (Z E R T I F I K A T) Tj ET
+0.500 0.500 0.500 rg
+BT /F3 10.0 Tf 205.0 665.0 Td (BESCHEINIGUNG DER QUALIFIKATION) Tj ET
+0.300 0.300 0.300 rg
+BT /F1 12.0 Tf 215.0 615.0 Td (Hiermit wird bestätigt, dass) Tj ET
+0.180 0.300 0.500 rg
+BT /F2 24.0 Tf 130.0 570.0 Td (Marc Widmer) Tj ET
+0.800 0.800 0.800 RG
+1.5 w 110.0 555.0 m 485.0 555.0 l S
+0.200 0.200 0.200 rg
+BT /F1 11.0 Tf 70.0 520.0 Td (hat die offizielle Prüfung im Bereich Finanzwesen SAP S/4HANA erfolgreich bestanden.) Tj ET
+0.960 0.970 0.990 rg
+60.0 435.0 475.0 55.0 re f
+0.180 0.300 0.500 rg
+BT /F2 15.0 Tf 75.0 465.0 Td (SAP Certified Associate ? Financial Accounting in SAP S/4HANA) Tj ET
+0.400 0.400 0.400 rg
+BT /F1 9.5 Tf 75.0 445.0 Td (Zertifikats-ID / Lizenz: SAP-FI-S4H-0091823) Tj ET
+0.200 0.200 0.200 rg
+BT /F2 11.0 Tf 70.0 395.0 Td (Nachgewiesene Kompetenzen & Prüfungsinhalte:) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 10.0 Tf 90.0 370.0 Td (*  General Ledger Accounting and Chart of Accounts Configuration) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 10.0 Tf 90.0 350.0 Td (*  Accounts Payable and Accounts Receivable Management \(FI-AP / FI-AR\)) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 10.0 Tf 90.0 330.0 Td (*  Bank Ledger, Asset Accounting and Payment Automation \(ISO 20022\)) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 10.0 Tf 90.0 310.0 Td (*  Financial Closing Activities and Real-Time Reporting in SAP S/4HANA) Tj ET
+0.400 0.400 0.400 RG
+1.0 w 70.0 160.0 m 240.0 160.0 l S
+0.300 0.300 0.300 rg
+BT /F1 9.0 Tf 70.0 145.0 Td (Ausstellungsdatum: 18. Juni 2023) Tj ET
+0.500 0.500 0.500 rg
+BT /F3 8.5 Tf 70.0 130.0 Td (Prüfungszentrum Schweiz / Online) Tj ET
+0.400 0.400 0.400 RG
+1.0 w 355.0 160.0 m 525.0 160.0 l S
+0.300 0.300 0.300 rg
+BT /F2 9.0 Tf 355.0 145.0 Td (Zertifizierungsstelle / Prüfer) Tj ET
+0.500 0.500 0.500 rg
+BT /F3 8.5 Tf 355.0 130.0 Td (Gültig und verifiziert) Tj ET
+0.500 0.500 0.500 rg
+BT /F1 8.0 Tf 160.0 55.0 Td (Offizielles Prüfungsdokument | Verifikation: https://verify.cert-portal.org/SAP-FI-S4H-0091823) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000265 00000 n 
+0000002761 00000 n 
+0000002858 00000 n 
+0000002960 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+3065
+%%EOF

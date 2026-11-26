@@ -1,0 +1,135 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.0 842.0] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 4780 >>
+stream
+0.100 0.220 0.380 rg
+0.0 755.0 595.0 87.0 re f
+0.850 0.350 0.150 rg
+0.0 750.0 595.0 5.0 re f
+1.000 1.000 1.000 rg
+BT /F2 20.0 Tf 45.0 805.0 Td (LUKAS MEIER) Tj ET
+0.900 0.940 0.980 rg
+BT /F1 12.0 Tf 45.0 785.0 Td (Senior Cloud & DevOps Engineer) Tj ET
+0.800 0.860 0.940 rg
+BT /F3 9.0 Tf 45.0 765.0 Td (E-Mail: lukas.meier@cloudmail.ch | Tel: +41 79 444 55 66 | Solothurn, Schweiz) Tj ET
+0.100 0.220 0.380 rg
+BT /F2 11.0 Tf 45.0 725.0 Td (KURZPROFIL) Tj ET
+0.800 0.820 0.850 RG
+0.8 w 45.0 721.0 m 550.0 721.0 l S
+0.200 0.200 0.200 rg
+BT /F1 9.5 Tf 45.0 707.0 Td (Erfahrener Cloud & DevOps Engineer mit 6+ Jahren Praxis in der Konzeption, Automatisierung und Skalierung hochverfügbarer AWS-Cloud-Infrastrukturen und CI/CD-Pipelines nach Schweizer Sicherheitsstandards.) Tj ET
+0.100 0.220 0.380 rg
+BT /F2 11.0 Tf 45.0 683.0 Td (BERUFLICHER WERDEGANG) Tj ET
+0.800 0.820 0.850 RG
+0.8 w 45.0 679.0 m 550.0 679.0 l S
+0.300 0.300 0.300 rg
+BT /F2 9.5 Tf 45.0 665.0 Td (2022 - heute) Tj ET
+0.100 0.100 0.100 rg
+BT /F2 9.5 Tf 160.0 665.0 Td (Senior Cloud Engineer | Helvetia Cloud AG \(Zürich\)) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 170.0 651.0 Td (-  Architektur und Betrieb produktiver AWS-Multi-Account-Setups mit EC2, S3, Lambda, DynamoDB und VPC) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 170.0 638.0 Td (-  Konsequentes Infrastructure-as-Code mit Terraform \(Multi-Environment Modules, Remote State Locking\)) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 170.0 625.0 Td (-  Implementierung sicherer IAM-Least-Privilege-Rollen, SCPs und KMS-Verschlüsselung) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 170.0 612.0 Td (-  Automatisierung von Cloud-Workflows und REST-APIs mit Python \(boto3, FastAPI\) und Docker) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 170.0 599.0 Td (-  Aufbau moderner CI/CD-Pipelines via GitHub Actions und Betrieb von Kubernetes \(EKS\)) Tj ET
+0.300 0.300 0.300 rg
+BT /F2 9.5 Tf 45.0 580.0 Td (2019 - 2022) Tj ET
+0.100 0.100 0.100 rg
+BT /F2 9.5 Tf 160.0 580.0 Td (DevOps & Systems Engineer | BernTech Solutions GmbH \(Bern\)) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 170.0 566.0 Td (-  Linux-Systemadministration \(Ubuntu Server, Amazon Linux, Nginx, Systemd\)) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 170.0 553.0 Td (-  Automatisierung wiederkehrender Aufgaben mittels Python- und Bash-Skripten) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 170.0 540.0 Td (-  Monitoring und Observability mit AWS CloudWatch, Prometheus und Grafana) Tj ET
+0.100 0.220 0.380 rg
+BT /F2 11.0 Tf 45.0 517.0 Td (AUSBILDUNG & ABSCHLÜSSE) Tj ET
+0.800 0.820 0.850 RG
+0.8 w 45.0 513.0 m 550.0 513.0 l S
+0.300 0.300 0.300 rg
+BT /F2 9.5 Tf 45.0 499.0 Td (2015 - 2019) Tj ET
+0.100 0.100 0.100 rg
+BT /F2 9.5 Tf 160.0 499.0 Td (Bachelor of Science in Informatik) Tj ET
+0.400 0.400 0.400 rg
+BT /F3 9.0 Tf 380.0 499.0 Td (Fachhochschule Nordwestschweiz \(FHNW\)) Tj ET
+0.300 0.300 0.300 rg
+BT /F2 9.5 Tf 45.0 484.0 Td (2011 - 2015) Tj ET
+0.100 0.100 0.100 rg
+BT /F2 9.5 Tf 160.0 484.0 Td (Berufsmaturität & Informatiker EFZ) Tj ET
+0.400 0.400 0.400 rg
+BT /F3 9.0 Tf 380.0 484.0 Td (GIBZ Gewerblich-industrielles Bildungszentrum) Tj ET
+0.100 0.220 0.380 rg
+BT /F2 11.0 Tf 45.0 463.0 Td (FACHKOMPETENZEN & ZERTIFIKATE) Tj ET
+0.800 0.820 0.850 RG
+0.8 w 45.0 459.0 m 550.0 459.0 l S
+0.200 0.200 0.200 rg
+BT /F2 9.0 Tf 45.0 445.0 Td (Cloud Plattformen:) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 160.0 445.0 Td (AWS \(EC2, S3, Lambda, DynamoDB, IAM, VPC, CloudWatch, EKS, KMS\)) Tj ET
+0.200 0.200 0.200 rg
+BT /F2 9.0 Tf 45.0 431.0 Td (Infrastructure as Code:) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 160.0 431.0 Td (Terraform \(Experte\), Terragrunt, CloudFormation) Tj ET
+0.200 0.200 0.200 rg
+BT /F2 9.0 Tf 45.0 417.0 Td (Scripting & Code:) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 160.0 417.0 Td (Python \(boto3, FastAPI, Pytest\), Bash, YAML/JSON) Tj ET
+0.200 0.200 0.200 rg
+BT /F2 9.0 Tf 45.0 403.0 Td (Container & CI/CD:) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 160.0 403.0 Td (Docker, Kubernetes, GitHub Actions, GitLab CI, ArgoCD) Tj ET
+0.200 0.200 0.200 rg
+BT /F2 9.0 Tf 45.0 389.0 Td (Betriebssysteme & Tools:) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 160.0 389.0 Td (Linux \(Ubuntu, Amazon Linux\), Nginx, Git, Vault) Tj ET
+0.200 0.200 0.200 rg
+BT /F2 9.0 Tf 45.0 375.0 Td (Sprachen:) Tj ET
+0.250 0.250 0.250 rg
+BT /F1 9.0 Tf 160.0 375.0 Td (Deutsch \(Muttersprache\), Englisch \(C1 verhandlungssicher\)) Tj ET
+0.500 0.500 0.500 rg
+BT /F3 8.5 Tf 45.0 353.0 Td (Zertifizierungen: AWS Certified Solutions Architect - Associate | HashiCorp Certified Terraform Associate) Tj ET
+0.850 0.850 0.850 RG
+0.5 w 45.0 35.0 m 550.0 35.0 l S
+0.600 0.600 0.600 rg
+BT /F3 8.0 Tf 45.0 23.0 Td (Bewerbungsunterlagen - Vertraulich) Tj ET
+0.600 0.600 0.600 rg
+BT /F1 8.0 Tf 480.0 23.0 Td (Schweiz - Seite 1 / 1) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000265 00000 n 
+0000005097 00000 n 
+0000005194 00000 n 
+0000005296 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+5401
+%%EOF

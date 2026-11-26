@@ -1,0 +1,17 @@
+aws_region             = "eu-central-1"
+project_name           = "bewerbungs-sorter"
+environment            = "dev"
+ec2_instance_type      = "t3.micro"
+allowed_web_cidr       = "0.0.0.0/0"
+allowed_ssh_cidr       = ""
+gemini_model           = "gemini-4-hydrogen"
+gemini_api_key         = "REPLACE_WITH_YOUR_GEMINI_API_KEY"
+score_top_threshold    = 80
+score_review_threshold = 50
+
+# Standard: Terraform erstellt dedizierte Least-Privilege-IAM-Rollen.
+# Falls eine eingeschränkte Sandbox (z. B. AWS Academy Learner Lab) genutzt wird,
+# create_iam_roles = false setzen und bestehende Role/Profile-Namen angeben:
+create_iam_roles                   = true
+existing_lambda_role_arn           = ""
+existing_ec2_instance_profile_name = ""

@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bewerbungs-Sorter · AI Hiring</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Crect x='7' y='9' width='12' height='2.6' rx='1.3' fill='%23fff'/%3E%3Crect x='7' y='14.7' width='15' height='2.6' rx='1.3' fill='%23fff' fill-opacity='.85'/%3E%3Crect x='7' y='20.4' width='9.5' height='2.6' rx='1.3' fill='%23fff' fill-opacity='.65'/%3E%3Cpath d='M23.5 6.5L24.5 9.3L27.3 10.3L24.5 11.3L23.5 14.1L22.5 11.3L19.7 10.3L22.5 9.3Z' fill='%23fde68a'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --surface-canvas: #f6f8fa;
+      --surface-card: #ffffff;
+      --border-subtle: #e6e8ec;
+    }
+
+    html {
+      scrollbar-gutter: stable;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", Inter, system-ui, -apple-system, sans-serif;
+      background-color: var(--surface-canvas);
+      color: #0f172a;
+    }
+
+    .tnum {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" on;
+    }
+
+    /* AICSS Thinking State shimmer */
+    .shimmer {
+      font-weight: 500;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      background: linear-gradient(
+        90deg,
+        #64748b 0%, #64748b 30%,
+        rgba(100, 116, 139, 0.32) 45%, rgba(100, 116, 139, 0.32) 55%,
+        #64748b 70%, #64748b 100%
+      );
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation: label-shine 2.25s cubic-bezier(0.25, 0.1, 0.25, 1) infinite;
+    }
+
+    @keyframes label-shine {
+      0%, 18% { background-position: 100% 0; }
+      82%, 100% { background-position: 0% 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .shimmer {
+        animation: none;
+        color: #64748b;
+        -webkit-text-fill-color: #64748b;
+        background: none;
+      }
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes modalScaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.98) translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .animate-modal-in {
+      animation: modalScaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .score-bar-fill {
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .score-ring-circle {
+      transition: stroke-dashoffset 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* details.so search island */
+    .search-island {
+      height: 42px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-card);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .search-island:hover {
+      border-color: #cbd5e1;
+    }
+    .search-island:focus-within {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12), 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    /* navbar.gallery sidebar row styling */
+    .nav-btn {
+      height: 40px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .nav-btn[data-active="true"] .nav-icon-badge {
+      background-color: #4f46e5;
+      color: #ffffff;
+      border-color: #4f46e5;
+    }
+
+    .kanban-scroll::-webkit-scrollbar {
+      height: 7px;
+    }
+    .kanban-scroll::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 9999px;
+    }
+    .kanban-scroll::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+    .kanban-scroll::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+  </style>
+</head>
+<body class="text-slate-900 min-h-screen antialiased selection:bg-indigo-600 selection:text-white">
+  <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 pb-28 flex flex-col lg:flex-row gap-5 lg:gap-6 items-start">
+    <!-- Left Workspace Sidebar (navbar.gallery style) -->
+    <aside class="w-full lg:w-56 xl:w-60 shrink-0 lg:sticky lg:top-5">
+      <div class="bg-white border border-[#e6e8ec] rounded-2xl p-2.5 lg:p-3 shadow-sm shadow-slate-900/[0.03] flex flex-col gap-2 lg:gap-3 lg:min-h-[calc(100vh-2.5rem)] lg:justify-between">
+        <div class="space-y-2 lg:space-y-3">
+          <!-- Brand Header -->
+          <div class="flex items-center gap-2.5 px-1.5 py-1.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-indigo-500/25 ring-1 ring-inset ring-white/20">
+              <svg class="w-5 h-5" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <rect x="5" y="7.5" width="13" height="2.8" rx="1.4" fill="currentColor" />
+                <rect x="5" y="14.6" width="16.5" height="2.8" rx="1.4" fill="currentColor" fill-opacity="0.82" />
+                <rect x="5" y="21.7" width="10" height="2.8" rx="1.4" fill="currentColor" fill-opacity="0.6" />
+                <path d="M24 5.5L25.1 8.6L28.2 9.7L25.1 10.8L24 13.9L22.9 10.8L19.8 9.7L22.9 8.6L24 5.5Z" fill="#fde68a" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <span class="block text-[14px] font-extrabold tracking-tight text-slate-900 leading-tight truncate">AI Hiring</span>
+              <span class="block text-[11px] font-medium text-slate-400 leading-tight truncate mt-0.5">Bewerbungs-Sorter</span>
+            </div>
+          </div>
+
+          <div class="border-t border-[#e6e8ec]"></div>
+
+          <!-- Primary Navigation -->
+          <nav class="flex flex-wrap lg:flex-col gap-1 lg:gap-1.5" aria-label="Hauptnavigation">
+            <button id="nav-applications" data-view="applications" data-active="true" type="button"
+              class="nav-btn lg:w-full px-2.5 flex items-center gap-2 lg:gap-2.5 bg-indigo-50/90 text-indigo-700 border border-indigo-200/80 font-semibold transition-all">
+              <span class="nav-icon-badge w-6 h-6 rounded-md bg-indigo-600 text-white border border-indigo-600 flex items-center justify-center shrink-0 transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Z" />
+                </svg>
+              </span>
+              <span class="whitespace-nowrap">Bewerbungen</span>
+            </button>
+
+            <button id="nav-profile" data-view="profile" data-active="false" type="button"
+              class="nav-btn lg:w-full px-2.5 flex items-center gap-2 lg:gap-2.5 text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent transition-all">
+              <span class="nav-icon-badge w-6 h-6 rounded-md bg-teal-50 text-teal-600 border border-teal-200/70 flex items-center justify-center shrink-0 transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
+                </svg>
+              </span>
+              <span class="whitespace-nowrap">Stellenprofil</span>
+            </button>
+
+            <button id="nav-rai" data-view="rai" data-active="false" type="button"
+              class="nav-btn lg:w-full px-2.5 flex items-center gap-2 lg:gap-2.5 text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent transition-all">
+              <span class="nav-icon-badge w-6 h-6 rounded-md bg-violet-50 text-violet-600 border border-violet-200/70 flex items-center justify-center shrink-0 transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" />
+                </svg>
+              </span>
+              <span class="whitespace-nowrap">KI-Assistent Rai</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Bottom Sidebar Active Profile Summary -->
+        <div class="pt-2 lg:pt-3 border-t border-[#e6e8ec]">
+          <button id="sidebar-active-profile-btn" type="button" title="Stellenprofil bearbeiten"
+            class="w-full text-left px-3 py-2.5 rounded-xl bg-slate-50/90 hover:bg-indigo-50/60 border border-[#e6e8ec] hover:border-indigo-200 transition-all group">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 group-hover:text-indigo-600 transition-colors">Aktives Profil</span>
+              <span id="sidebar-bias-dot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="Bias-freier KI-Scan aktiv"></span>
+            </div>
+            <span id="header-active-role" class="block text-xs font-semibold text-slate-800 truncate mt-1">Lädt…</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <div class="flex-1 min-w-0 w-full space-y-5">
+      <!-- Top Command Header with centered Search Island -->
+      <header class="flex flex-col sm:grid sm:grid-cols-[1fr_minmax(260px,420px)_1fr] sm:items-center gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <h1 id="workspace-title" class="text-lg font-bold tracking-tight text-slate-900 truncate">Bewerbungen</h1>
+        </div>
+
+        <div class="search-island w-full px-3.5 flex items-center gap-2.5">
+          <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+          </svg>
+          <input id="search-input" type="search" placeholder="Suche nach Name, Skill, Ort…"
+            class="w-full bg-transparent text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none" />
+        </div>
+
+        <div class="hidden sm:flex items-center justify-end gap-2 shrink-0">
+          <span class="h-8 px-3 rounded-full bg-white border border-[#e6e8ec] text-xs font-medium text-slate-600 inline-flex items-center gap-1.5 tnum">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            Top ≥ {{ score_top }}
+          </span>
+        </div>
+      </header>
+
+      <main class="space-y-5">
+        <!-- Ansicht 1: Bewerbungen & Recruiting-Cockpit -->
+        <div id="view-applications" class="space-y-5 animate-fade-up">
+          <!-- Streamlined KPI Strip -->
+          <section class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
+            <div data-kpi-filter="all" class="kpi-card cursor-pointer bg-white border border-[#e6e8ec] rounded-2xl px-4 py-3.5 hover:border-slate-300 hover:shadow-sm transition-all">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-[11px] font-semibold text-slate-500">Gesamt-Pool</p>
+                <span class="w-2 h-2 rounded-full bg-indigo-500 shrink-0"></span>
+              </div>
+              <p id="stat-total" class="text-[28px] leading-none font-bold text-slate-900 mt-2.5 tnum">0</p>
+              <p class="text-[11px] text-slate-500 mt-2 tnum truncate">
+                Ø <span id="stat-avg" class="font-semibold text-slate-700">0</span> Pkt · <span id="stat-avg-exp">0</span> J.
+              </p>
+            </div>
+
+            <div data-kpi-filter="top-kandidaten" class="kpi-card cursor-pointer bg-white border border-[#e6e8ec] rounded-2xl px-4 py-3.5 hover:border-slate-300 hover:shadow-sm transition-all">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-[11px] font-semibold text-slate-500">Top-Kandidaten</p>
+                <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+              </div>
+              <p id="stat-top" class="text-[28px] leading-none font-bold text-emerald-700 mt-2.5 tnum">0</p>
+              <p class="text-[11px] text-slate-500 mt-2 tnum">Score ≥ {{ score_top }}</p>
+            </div>
+
+            <div data-kpi-filter="nachpruefung" class="kpi-card cursor-pointer bg-white border border-[#e6e8ec] rounded-2xl px-4 py-3.5 hover:border-slate-300 hover:shadow-sm transition-all">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-[11px] font-semibold text-slate-500">Nachprüfung</p>
+                <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+              </div>
+              <p id="stat-review" class="text-[28px] leading-none font-bold text-amber-700 mt-2.5 tnum">0</p>
+              <p class="text-[11px] text-slate-500 mt-2 tnum">Score {{ score_review }}–{{ score_top - 1 }}</p>
+            </div>
+
+            <div data-kpi-filter="absage" class="kpi-card cursor-pointer bg-white border border-[#e6e8ec] rounded-2xl px-4 py-3.5 hover:border-slate-300 hover:shadow-sm transition-all">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-[11px] font-semibold text-slate-500">Absage</p>
+                <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+              </div>
+              <p id="stat-reject" class="text-[28px] leading-none font-bold text-rose-700 mt-2.5 tnum">0</p>
+              <p class="text-[11px] text-slate-500 mt-2 tnum">Score &lt; {{ score_review }}</p>
+            </div>
+
+            <div id="kpi-unreviewed-card" class="kpi-card cursor-pointer bg-white border border-[#e6e8ec] rounded-2xl px-4 py-3.5 hover:border-slate-300 hover:shadow-sm transition-all col-span-2 sm:col-span-1">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-[11px] font-semibold text-slate-500">Ungeprüft</p>
+                <span class="text-[11px] font-medium text-sky-700 tnum">Queue <span id="stat-eingang">0</span></span>
+              </div>
+              <p id="stat-unreviewed" class="text-[28px] leading-none font-bold text-sky-700 mt-2.5 tnum">0</p>
+              <p id="stat-security-note" class="text-[11px] text-slate-500 mt-2 tnum truncate">
+                <span id="stat-reviewed-note">0 gesichtet</span>
+              </p>
+            </div>
+          </section>
+
+          <!-- Compact Horizontal Upload Bar -->
+          <section class="bg-white border border-[#e6e8ec] rounded-2xl p-2.5 space-y-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+              <div id="dropzone" class="flex-1 min-w-0 flex items-center justify-between gap-3 px-3.5 py-2 rounded-xl border border-dashed border-slate-300 hover:border-indigo-400 bg-slate-50/70 hover:bg-indigo-50/40 cursor-pointer transition-all">
+                <input id="file-input" type="file" accept="application/pdf,.pdf" multiple class="hidden" />
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+                    </svg>
+                  </span>
+                  <span class="text-[13px] font-medium text-slate-700 truncate">
+                    Bewerbungs-PDFs ablegen oder <span class="text-indigo-600 font-semibold">auswählen</span>
+                  </span>
+                </div>
+                <span id="upload-mode-hint" data-max-mb="{{ max_upload_mb }}" class="hidden sm:inline-block text-[11px] font-medium text-slate-500 bg-white border border-[#e6e8ec] px-2.5 py-0.5 rounded-full shrink-0 tnum">
+                  1 Profil · Max. {{ max_upload_mb }} MB
+                </span>
+              </div>
+
+              <div class="inline-flex rounded-full border border-[#e6e8ec] bg-slate-100/80 p-0.5 shrink-0 self-start sm:self-auto" role="group" aria-label="Upload-Modus">
+                <button id="mode-bundle" type="button" data-bundle="true"
+                  class="upload-mode-btn h-7 px-3 rounded-full text-xs font-semibold bg-slate-900 text-white transition-all">
+                  1 Profil
+                </button>
+                <button id="mode-batch" type="button" data-bundle="false"
+                  class="upload-mode-btn h-7 px-3 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">
+                  Einzel-PDFs
+                </button>
+              </div>
+            </div>
+
+            <div id="upload-queue" class="space-y-2 hidden"></div>
+          </section>
+
+          <!-- Compact Collapsible Pipeline-Health Strip -->
+          <section class="bg-white border border-[#e6e8ec] rounded-2xl overflow-hidden">
+            <div class="px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="w-6 h-6 rounded-md bg-indigo-50 text-indigo-600 border border-indigo-200/70 flex items-center justify-center shrink-0">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 14.25v2.25m3-4.5v4.5m3-6.75v6.75m3-9v9M6 20.25h12A2.25 2.25 0 0 0 20.25 18V6A2.25 2.25 0 0 0 18 3.75H6A2.25 2.25 0 0 0 3.75 6v12A2.25 2.25 0 0 0 6 20.25Z" />
+                  </svg>
+                </span>
+                <h2 class="text-[13px] font-semibold text-slate-900">Pipeline-Health</h2>
+                <span id="analytics-review-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 tnum">
+                  0% gesichtet
+                </span>
+                <span id="analytics-starred-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/80 tnum">
+                  ★ 0
+                </span>
+              </div>
+              <button id="toggle-analytics-btn" type="button"
+                class="h-7 px-3 rounded-full bg-slate-50 hover:bg-slate-100 border border-[#e6e8ec] text-xs font-medium text-slate-600 transition">
+                Details
+              </button>
+            </div>
+
+            <div id="analytics-panel" class="hidden px-4 pb-4 pt-3 border-t border-[#e6e8ec] space-y-3 bg-slate-50/40">
+              <div id="analytics-pipeline-bars" class="flex flex-wrap gap-1.5"></div>
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-1">
+                <div class="flex items-center gap-3 min-w-0 flex-1 max-w-md">
+                  <div id="analytics-score-bar" class="h-2 flex-1 rounded-full bg-slate-200 overflow-hidden flex"></div>
+                  <div id="analytics-score-legend" class="flex flex-wrap items-center gap-2.5 text-[11px] text-slate-600 shrink-0 tnum"></div>
+                </div>
+                <div id="analytics-top-skills" class="flex flex-wrap gap-1.5"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Candidate Explorer -->
+          <section class="bg-white border border-[#e6e8ec] rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <!-- Single Clean Primary Toolbar -->
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex flex-wrap gap-1.5" id="folder-tabs">
+                <button data-category="all" type="button" class="tab-btn h-8 px-3 rounded-full text-xs font-medium bg-slate-900 text-white border border-slate-900 inline-flex items-center gap-1.5 whitespace-nowrap transition-all">
+                  Alle <span class="tab-count text-[11px] opacity-75 tnum" data-count-for="all"></span>
+                </button>
+                <button data-category="top-kandidaten" type="button" class="tab-btn h-8 px-3 rounded-full text-xs font-medium bg-white text-slate-600 border border-[#e6e8ec] hover:bg-slate-50 hover:text-slate-900 inline-flex items-center gap-1.5 whitespace-nowrap transition-all">
+                  <span class="tab-dot w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  Top <span class="tab-count text-[11px] opacity-75 tnum" data-count-for="top-kandidaten"></span>
+                </button>
+                <button data-category="nachpruefung" type="button" class="tab-btn h-8 px-3 rounded-full text-xs font-medium bg-white text-slate-600 border border-[#e6e8ec] hover:bg-slate-50 hover:text-slate-900 inline-flex items-center gap-1.5 whitespace-nowrap transition-all">
+                  <span class="tab-dot w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                  Nachprüfung <span class="tab-count text-[11px] opacity-75 tnum" data-count-for="nachpruefung"></span>
+                </button>
+                <button data-category="absage" type="button" class="tab-btn h-8 px-3 rounded-full text-xs font-medium bg-white text-slate-600 border border-[#e6e8ec] hover:bg-slate-50 hover:text-slate-900 inline-flex items-center gap-1.5 whitespace-nowrap transition-all">
+                  <span class="tab-dot w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                  Absage <span class="tab-count text-[11px] opacity-75 tnum" data-count-for="absage"></span>
+                </button>
+                <button data-category="fehler" type="button" class="tab-btn h-8 px-3 rounded-full text-xs font-medium bg-white text-slate-600 border border-[#e6e8ec] hover:bg-slate-50 hover:text-slate-900 inline-flex items-center gap-1.5 whitespace-nowrap transition-all">
+                  <span class="tab-dot w-1.5 h-1.5 rounded-full bg-red-600"></span>
+                  Fehler <span class="tab-count text-[11px] opacity-75 tnum" data-count-for="fehler"></span>
+                </button>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <div class="inline-flex rounded-full border border-[#e6e8ec] bg-slate-100/80 p-0.5 shrink-0" role="group" aria-label="Ansichtsmodus">
+                  <button id="view-mode-list" type="button"
+                    class="h-7 px-3 rounded-full text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75Zm0 5.25h.007v.008H3.75V12Zm0 5.25h.007v.008H3.75v-.008Z" />
+                    </svg>
+                    Liste
+                  </button>
+                  <button id="view-mode-kanban" type="button"
+                    class="h-7 px-3 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition-all inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 4.5v15m6-15v15m-10.875 0h15.75c.621 0 1.125-.504 1.125-1.125V5.625c0-.621-.504-1.125-1.125-1.125H4.125C3.504 4.5 3 5.004 3 5.625v12.75c0 .621.504 1.125 1.125 1.125Z" />
+                    </svg>
+                    Kanban-Pipeline
+                  </button>
+                </div>
+
+                <button id="toggle-filters-btn" type="button"
+                  class="h-8 px-3 rounded-full bg-white hover:bg-slate-50 border border-[#e6e8ec] text-xs font-medium text-slate-700 transition-all inline-flex items-center gap-1.5 whitespace-nowrap">
+                  <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
+                  </svg>
+                  Filter
+                  <span id="active-filters-badge" class="hidden px-1.5 py-0.2 rounded-full bg-indigo-600 text-white text-[10px] font-bold tnum">0</span>
+                </button>
+
+                <button id="blind-mode-btn" type="button"
+                  title="Blendet Namen, E-Mail, Wohnort und Arbeitgeber in der Übersicht anonymisiert aus"
+                  class="h-8 px-3 rounded-full bg-white hover:bg-slate-50 border border-[#e6e8ec] text-xs font-medium text-slate-700 transition-all inline-flex items-center gap-1.5 whitespace-nowrap">
+                  Blind-Screening: Aus
+                </button>
+
+                <button id="export-csv-btn" type="button"
+                  class="h-8 px-3 rounded-full bg-white hover:bg-slate-50 border border-[#e6e8ec] text-xs font-medium text-slate-700 transition-all inline-flex items-center gap-1.5 whitespace-nowrap">
+                  <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                  </svg>
+                  CSV Export
+                </button>
+              </div>
+            </div>
+
+            <!-- Collapsible Granular Filter Drawer (all filters preserved, zero visual clutter by default) -->
+            <div id="filter-drawer" class="hidden rounded-xl bg-slate-50/80 border border-[#e6e8ec] p-3 space-y-2.5 animate-fade-up">
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="status-filter"
+                  class="h-8 px-2.5 rounded-full bg-white border border-[#e6e8ec] text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/15 focus:border-indigo-400">
+                  <option value="all">Status: Alle</option>
+                  <option value="KI-Vorschlag">KI-Vorschlag</option>
+                  <option value="Vorauswahl">Vorauswahl</option>
+                  <option value="Interview">Interview</option>
+                  <option value="Angebot">Angebot</option>
+                  <option value="Eingestellt">Eingestellt</option>
+                  <option value="Warteliste">Warteliste</option>
+                  <option value="Abgelehnt">Abgelehnt</option>
+                </select>
+
+                <select id="min-score-filter"
+                  class="h-8 px-2.5 rounded-full bg-white border border-[#e6e8ec] text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/15 focus:border-indigo-400">
+                  <option value="">Score: Alle</option>
+                  <option value="90">Score ≥ 90</option>
+                  <option value="80">Score ≥ 80</option>
+                  <option value="70">Score ≥ 70</option>
+                  <option value="50">Score ≥ 50</option>
+                </select>
+
+                <select id="min-exp-filter"
+                  class="h-8 px-2.5 rounded-full bg-white border border-[#e6e8ec] text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/15 focus:border-indigo-400">
+                  <option value="">Praxis: Alle</option>
+                  <option value="1">≥ 1 J.</option>
+                  <option value="3">≥ 3 J.</option>
+                  <option value="5">≥ 5 J.</option>
+                </select>
+
+                <select id="sort-select"
+                  class="h-8 px-2.5 rounded-full bg-white border border-[#e6e8ec] text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/15 focus:border-indigo-400">
+                  <option value="score">Sort: Score</option>
+                  <option value="rating">Sort: Rating</option>
+                  <option value="experience">Sort: Praxis</option>
+                  <option value="date">Sort: Neueste</option>
+                  <option value="name">Sort: Name</option>
+                </select>
+
+                <span class="hidden sm:inline-block h-4 w-px bg-[#e6e8ec] mx-0.5"></span>
+
+                <button id="filter-chip-starred" type="button"
+                  class="quick-chip h-8 px-3 rounded-full text-xs font-medium bg-white text-slate-600 border border-[#e6e8ec] hover:bg-slate-50 transition whitespace-nowrap">
+                  ★ Favoriten
+                </button>
+                <button id="filter-chip-unreviewed" type="button"
+                  class="quick-chip h-8 px-3 rounded-full text-xs font-medium bg-white text-slate-600 border border-[#e6e8ec] hover:bg-slate-50 transition whitespace-nowrap">
+                  Ungeprüft
+                </button>
+                <button id="filter-chip-must" type="button"
+                  class="quick-chip h-8 px-3 rounded-full text-xs font-medium bg-white text-slate-600 border border-[#e6e8ec] hover:bg-slate-50 transition whitespace-nowrap">
+                  Muss erfüllt
+                </button>
+                <button id="filter-chip-injection" type="button"
+                  class="quick-chip h-8 px-3 rounded-full text-xs font-medium bg-white text-slate-600 border border-[#e6e8ec] hover:bg-slate-50 transition whitespace-nowrap">
+                  Warnungen
+                </button>
+              </div>
+            </div>
+
+            <!-- Compact List Meta Row -->
+            <div class="flex items-center justify-between gap-3 text-xs text-slate-500">
+              <div class="flex items-center gap-3">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium text-slate-600 hover:text-slate-900">
+                  <input id="select-all-visible" type="checkbox" class="rounded border-slate-300 text-indigo-600 accent-indigo-600" />
+                  Alle auswählen
+                </label>
+                <button id="reset-filters-btn" type="button"
+                  class="hidden text-xs font-semibold text-indigo-600 hover:text-indigo-700 hover:underline transition whitespace-nowrap">
+                  Filter zurücksetzen
+                </button>
+              </div>
+              <span id="visible-count-label" class="font-semibold text-slate-700 tnum">0 Treffer</span>
+            </div>
+
+            <!-- Precision Data-Table Listen-Ansicht -->
+            <div id="candidates-container" class="min-w-0">
+              <p class="text-[13px] text-slate-500 py-8 text-center">Lade Kandidaten…</p>
+            </div>
+
+            <!-- Kanban-Pipeline Ansicht -->
+            <div id="kanban-container" class="hidden kanban-scroll overflow-x-auto pb-2">
+              <div id="kanban-board" class="flex gap-4 min-w-max"></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Ansicht 2: Stellenprofil & Kriterien -->
+        <div id="view-profile" class="hidden space-y-5 animate-fade-up">
+          <!-- Rai Profil-Assistent -->
+          <section class="bg-white border border-[#e6e8ec] rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-200/70 flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z" />
+                  </svg>
+                </span>
+                <h2 class="text-sm font-bold text-slate-900">Rai Profil-Assistent</h2>
+              </div>
+              <p class="text-xs text-slate-500">
+                Beschreibe deine Stelle oder nenne benötigte Skills – Rai legt Zielposition, Kontext und Skill-Kriterien automatisch an oder ergänzt das bestehende Profil.
+              </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input id="rai-profile-prompt" type="text"
+                placeholder="z. B. «Cloud Engineer mit AWS und Terraform als Muss» oder «Füge Docker und Englisch B2 hinzu»…"
+                class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-[#e6e8ec] text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/15 focus:border-indigo-400 transition" />
+              <button id="rai-generate-profile-btn" type="button"
+                class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-[13px] font-semibold text-white transition-all shrink-0">
+                Mit Rai generieren
+              </button>
+            </div>
+
+            <div id="rai-job-ad-box" class="hidden bg-slate-50 border border-[#e6e8ec] rounded-xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-600">Stellenanzeigen-Entwurf</h3>
+                <div class="flex items-center gap-1.5">
+                  <button id="copy-job-ad-btn" type="button" class="text-xs font-medium px-2.5 py-1 rounded-full bg-white border border-[#e6e8ec] text-slate-700 hover:bg-slate-100 transition">
+                    Kopieren
+                  </button>
+                  <button id="close-job-ad-btn" type="button" title="Entwurf ausblenden"
+                    class="w-7 h-7 rounded-full bg-white border border-[#e6e8ec] text-slate-500 hover:text-slate-800 hover:bg-slate-100 flex items-center justify-center text-sm leading-none transition">
+                    &times;
+                  </button>
+                </div>
+              </div>
+              <div id="rai-job-ad-text" class="text-[13px] text-slate-700 whitespace-pre-wrap font-sans leading-relaxed"></div>
+            </div>
+          </section>
+
+          <!-- Stellenprofil Editor -->
+          <section class="bg-white border border-[#e6e8ec] rounded-2xl p-5 sm:p-6 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#e6e8ec] pb-4">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Stellenprofil &amp; Kriterien</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Frei für jede Branche und Position definierbar.</p>
+              </div>
+              <span id="profile-save-feedback" class="text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300 hidden"></span>
+            </div>
+
+            <div>
+              <label for="job-title-input" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                Zielposition
+              </label>
+              <input id="job-title-input" type="text" placeholder="z. B. Cloud / DevOps Engineer, Projektleiter:in, Fachperson Gesundheit…"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#e6e8ec] text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/15 focus:border-indigo-400 transition" />
+            </div>
+
+            <div>
+              <label for="job-description-input" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                Kontext
+              </label>
+              <textarea id="job-description-input" rows="3" placeholder="Kurzbeschreibung der Aufgaben, des Teams und der Rahmenbedingungen…"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#e6e8ec] text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/15 focus:border-indigo-400 transition"></textarea>
+            </div>
+
+            <!-- Bias-freier KI-Scan Toggle mit klarer Erklärung -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 border border-[#e6e8ec] rounded-xl px-4 py-3">
+              <div class="space-y-0.5 min-w-0">
+                <span class="block text-[13px] font-semibold text-slate-900">Bias-freier KI-Scan</span>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                  Ignoriert Foto, Alter, Geschlecht und Herkunft bei der KI-Bewertung – bewertet rein nach Fachkompetenz, Erfahrung und Kriterien.
+                </p>
+              </div>
+              <label class="inline-flex items-center gap-2 cursor-pointer shrink-0 self-start sm:self-center bg-white px-3 py-1.5 rounded-full border border-[#e6e8ec]">
+                <input id="bias-free-checkbox" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
+                <span class="text-xs font-medium text-slate-700">Aktiv</span>
+              </label>
+            </div>
+
+            <!-- Skill- & Anforderungskriterien -->
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-[13px] font-bold text-slate-900">Skill- &amp; Anforderungskriterien</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Manuell hinzufügen oder oben im Rai Profil-Assistenten direkt per Text ergänzen lassen.</p>
+                </div>
+                <span id="criteria-count" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 tnum">0 Kriterien</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-slate-50 border border-[#e6e8ec] rounded-xl p-2.5">
+                <div class="sm:col-span-3">
+                  <select id="criterion-type"
+                    class="w-full px-3 py-2 rounded-lg bg-white border border-[#e6e8ec] text-[13px] text-slate-900 focus:outline-none focus:border-indigo-400">
+                    <option value="Skill">Skill</option>
+                    <option value="Zertifikat">Zertifikat</option>
+                    <option value="Präferenz">Präferenz</option>
+                    <option value="Sprache">Sprache</option>
+                    <option value="Erfahrung">Erfahrung</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-5">
+                  <input id="criterion-label" type="text" placeholder="z. B. AWS, Python, Deutsch C1, EFZ…"
+                    class="w-full px-3 py-2 rounded-lg bg-white border border-[#e6e8ec] text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-400" />
+                </div>
+                <div class="sm:col-span-2">
+                  <select id="criterion-priority"
+                    class="w-full px-3 py-2 rounded-lg bg-white border border-[#e6e8ec] text-[13px] text-slate-900 focus:outline-none focus:border-indigo-400">
+                    <option value="Muss">Muss</option>
+                    <option value="Wunsch" selected>Wunsch</option>
+                    <option value="Bonus">Bonus</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <button id="add-criterion-btn" type="button"
+                    class="w-full px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-[13px] font-semibold text-white transition">
+                    + Hinzufügen
+                  </button>
+                </div>
+              </div>
+
+              <ul id="criteria-list" class="divide-y divide-[#e6e8ec] border border-[#e6e8ec] rounded-xl bg-white overflow-hidden">
+                <li class="p-4 text-[13px] text-slate-500 text-center">Keine Kriterien hinterlegt.</li>
+              </ul>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2.5 pt-3 border-t border-[#e6e8ec]">
+              <button id="reset-profile-btn" type="button"
+                class="h-9 px-4 rounded-full bg-white hover:bg-slate-50 text-[13px] font-medium text-slate-700 border border-[#e6e8ec] transition">
+                Zurücksetzen
+              </button>
+              <button id="save-profile-btn" type="button"
+                class="h-9 px-5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-[13px] font-semibold text-white transition">
+                Speichern
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- Ansicht 3: KI-Assistent Rai · Pool-Analyse -->
+        <div id="view-rai" class="hidden space-y-5 animate-fade-up">
+          <section class="bg-white border border-[#e6e8ec] rounded-2xl p-5 sm:p-6 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#e6e8ec] pb-4">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-lg bg-violet-50 text-violet-600 border border-violet-200/70 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" />
+                    </svg>
+                  </span>
+                  <h2 class="text-base font-bold text-slate-900">KI-Assistent Rai · Pool-Analyse</h2>
+                </div>
+                <p class="text-xs text-slate-500">
+                  Aktives Profil: <span id="rai-pool-context-role" class="font-medium text-slate-700">Lädt…</span> · <span id="rai-pool-context-count" class="tnum">0 Bewerbungen</span> im Pool
+                </p>
+              </div>
+              <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 bg-slate-50 px-3 py-1.5 rounded-full border border-[#e6e8ec] cursor-pointer self-start sm:self-center">
+                <input id="rai-pool-anonymize" type="checkbox" class="w-3.5 h-3.5 accent-indigo-600" />
+                Namen anonymisieren
+              </label>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-rai-quick="Welche Kandidaten erfüllen alle Muss-Kriterien am besten und wen sollten wir zuerst einladen?"
+                class="rai-quick-btn h-8 px-3.5 rounded-full bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 border border-[#e6e8ec] transition">
+                Top-Empfehlung
+              </button>
+              <button type="button" data-rai-quick="Vergleiche die Top-Kandidaten miteinander und nenne wesentliche Unterschiede."
+                class="rai-quick-btn h-8 px-3.5 rounded-full bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 border border-[#e6e8ec] transition">
+                Top-Vergleich
+              </button>
+              <button type="button" data-rai-quick="Welche Kriterien oder Skills fehlen im aktuellen Bewerberpool am häufigsten?"
+                class="rai-quick-btn h-8 px-3.5 rounded-full bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 border border-[#e6e8ec] transition">
+                Skill-Lücken
+              </button>
+              <button type="button" data-rai-quick="Gibt es Sicherheitswarnungen, Prompt-Injections oder Kandidaten mit stark abweichenden Unter-Scores?"
+                class="rai-quick-btn h-8 px-3.5 rounded-full bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 border border-[#e6e8ec] transition">
+                Risiken prüfen
+              </button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <select id="rai-pool-category"
+                class="px-3.5 py-2.5 rounded-xl bg-white border border-[#e6e8ec] text-[13px] text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/15 focus:border-indigo-400">
+                <option value="all">Alle Ordner</option>
+                <option value="top-kandidaten">Top-Kandidaten</option>
+                <option value="nachpruefung">Nachprüfung</option>
+                <option value="absage">Absage</option>
+              </select>
+              <input id="rai-pool-question" type="text"
+                placeholder="Frage an Rai zum Bewerberpool stellen…"
+                class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-[#e6e8ec] text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/15 focus:border-indigo-400 transition" />
+              <button id="rai-pool-send-btn" type="button"
+                class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-[13px] font-semibold text-white transition">
+                Fragen
+              </button>
+            </div>
+
+            <div id="rai-pool-output" class="hidden bg-slate-50 border border-[#e6e8ec] rounded-xl p-5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-indigo-700">Rai</span>
+                <div class="flex items-center gap-2">
+                  <span id="rai-pool-meta" class="text-xs font-medium text-slate-500 tnum"></span>
+                  <button id="rai-pool-copy" type="button"
+                    class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-white border border-[#e6e8ec] text-slate-700 hover:bg-slate-100 transition">
+                    Kopieren
+                  </button>
+                </div>
+              </div>
+              <div id="rai-pool-answer" class="text-[13px] text-slate-800 leading-relaxed space-y-1.5"></div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Sticky Bulk Action & Compare Bar -->
+  <div id="compare-bar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 hidden w-max max-w-[95vw]">
+    <div class="bg-slate-900 text-white rounded-2xl sm:rounded-full px-4 py-2 shadow-xl shadow-slate-900/25 flex flex-wrap items-center justify-center gap-2 border border-slate-700">
+      <span id="compare-count-label" class="text-xs font-semibold text-slate-200 px-2.5 py-1 rounded-full bg-slate-800 tnum">0 ausgewählt</span>
+
+      <div class="flex items-center gap-1">
+        <select id="bulk-status-select" class="h-7 px-2.5 rounded-full bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none">
+          <option value="">Status…</option>
+          <option value="KI-Vorschlag">KI-Vorschlag</option>
+          <option value="Vorauswahl">Vorauswahl</option>
+          <option value="Interview">Interview</option>
+          <option value="Angebot">Angebot</option>
+          <option value="Eingestellt">Eingestellt</option>
+          <option value="Warteliste">Warteliste</option>
+          <option value="Abgelehnt">Abgelehnt</option>
+        </select>
+        <button id="bulk-status-apply-btn" type="button"
+          class="h-7 px-3 rounded-full bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">
+          Setzen
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1">
+        <select id="bulk-category-select" class="h-7 px-2.5 rounded-full bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none">
+          <option value="">Ordner…</option>
+          <option value="top-kandidaten">Top-Kandidaten</option>
+          <option value="nachpruefung">Nachprüfung</option>
+          <option value="absage">Absage</option>
+        </select>
+        <button id="bulk-category-apply-btn" type="button"
+          class="h-7 px-3 rounded-full bg-teal-600 hover:bg-teal-500 text-xs font-semibold text-white transition">
+          Verschieben
+        </button>
+      </div>
+
+      <button id="bulk-star-btn" type="button"
+        class="h-7 px-3 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-semibold transition">
+        ★ Favorit
+      </button>
+      <button id="bulk-delete-btn" type="button"
+        class="h-7 px-3 rounded-full bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white transition">
+        Löschen
+      </button>
+      <button id="open-compare-btn" type="button"
+        class="h-7 px-3.5 rounded-full bg-white text-slate-900 hover:bg-slate-100 text-xs font-semibold transition">
+        Vergleich
+      </button>
+      <button id="clear-compare-btn" type="button" class="text-xs text-slate-300 hover:text-white px-2">
+        Leeren
+      </button>
+    </div>
+  </div>
+
+  <!-- Kandidaten-Profil Modal -->
+  <div id="detail-modal" class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white border border-[#e6e8ec] rounded-2xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl animate-modal-in">
+      <!-- Modal Header -->
+      <div class="p-6 border-b border-[#e6e8ec] bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <div class="flex items-center gap-4">
+          <div class="relative w-16 h-16 shrink-0">
+            <svg class="w-16 h-16 -rotate-90" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="34" fill="none" stroke="#e2e8f0" stroke-width="6.5" />
+              <circle id="modal-ring" cx="40" cy="40" r="34" fill="none" stroke="#4f46e5" stroke-width="6.5"
+                stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6" class="score-ring-circle" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="modal-score-num" class="text-lg font-bold tnum text-slate-900">0</span>
+            </div>
+          </div>
+
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 id="modal-name" class="text-lg font-bold text-slate-900"></h3>
+              <button id="modal-star-btn" type="button" title="Favorit"
+                class="w-7 h-7 rounded-lg border border-[#e6e8ec] bg-white hover:bg-amber-50 flex items-center justify-center text-sm transition">
+                ☆
+              </button>
+              <span id="modal-category" class="px-2.5 py-0.5 rounded-full text-xs font-semibold"></span>
+              <span id="modal-human-status" class="px-2.5 py-0.5 rounded-full text-xs font-semibold"></span>
+            </div>
+            <p id="modal-headline" class="text-[13px] text-slate-600 mt-0.5"></p>
+            <p id="modal-meta" class="text-xs text-slate-500 mt-1"></p>
+            <div class="flex flex-wrap items-center gap-2 mt-1.5">
+              <span id="modal-role" class="inline-block px-2 py-0.5 rounded-md text-[11px] font-medium text-indigo-700 bg-indigo-50 border border-indigo-200"></span>
+              <span id="modal-ai-ref" class="hidden px-2 py-0.5 rounded-md text-[11px] font-medium text-violet-700 bg-violet-50 border border-violet-200 tnum"></span>
+            </div>
+          </div>
+        </div>
+
+        <button id="modal-close" type="button" class="self-start text-slate-400 hover:text-slate-700 text-2xl leading-none px-2 py-1 rounded-lg hover:bg-slate-100 transition">&times;</button>
+      </div>
+
+      <!-- Modal Navigation Tabs -->
+      <div class="px-6 pt-2 border-b border-[#e6e8ec] flex flex-wrap gap-2 bg-white">
+        <button type="button" data-modal-tab="overview"
+          class="modal-tab-btn px-3.5 py-2.5 text-xs font-semibold border-b-2 border-indigo-600 text-indigo-700">
+          Bewerberakte
+        </button>
+        <button type="button" data-modal-tab="pdf"
+          class="modal-tab-btn px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-900">
+          PDF-Vorschau
+        </button>
+        <button type="button" data-modal-tab="human"
+          class="modal-tab-btn px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-900">
+          Bewertung &amp; Scorecard
+        </button>
+        <button type="button" data-modal-tab="rai"
+          class="modal-tab-btn px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-900">
+          Rai Assistent
+        </button>
+      </div>
+
+      <!-- Tab 1: Analyse & Bewerberakte -->
+      <div id="modal-panel-overview" class="p-6 space-y-6">
+        <div id="modal-injection-alert" class="hidden rounded-xl bg-rose-600 text-white p-4 space-y-1">
+          <p class="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+            <span>⚠</span> Sicherheitswarnung
+          </p>
+          <p id="modal-injection-notes" class="text-xs text-rose-50 leading-relaxed"></p>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Zusammenfassung</h4>
+          <p id="modal-summary" class="text-[13px] text-slate-800 leading-relaxed"></p>
+          <p id="modal-rationale" class="hidden text-xs text-slate-700 bg-slate-50 border border-[#e6e8ec] rounded-xl px-3.5 py-2.5"></p>
+        </div>
+
+        <div id="modal-subscores-section" class="space-y-3">
+          <h4 class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Unter-Scores</h4>
+          <div id="modal-subscores" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <div id="modal-criteria-section" class="hidden space-y-2.5">
+          <h4 class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Kriterien-Abgleich</h4>
+          <div id="modal-criteria-matches" class="divide-y divide-[#e6e8ec] border border-[#e6e8ec] rounded-xl bg-white overflow-hidden"></div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Skills</h4>
+            <div class="flex items-center gap-1.5">
+              <input id="modal-add-skill-input" type="text" placeholder="Skill hinzufügen…"
+                class="px-2.5 py-1 rounded-lg border border-[#e6e8ec] text-xs focus:outline-none focus:border-indigo-400" />
+              <button id="modal-add-skill-btn" type="button"
+                class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">
+                + Tag
+              </button>
+            </div>
+          </div>
+          <div id="modal-skills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-slate-50 border border-[#e6e8ec] rounded-xl p-4 space-y-2">
+            <h4 class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Sprachen</h4>
+            <div id="modal-languages" class="flex flex-wrap gap-1.5 text-xs text-slate-800"></div>
+          </div>
+          <div class="bg-slate-50 border border-[#e6e8ec] rounded-xl p-4 space-y-2">
+            <h4 class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Zertifikate</h4>
+            <div id="modal-certifications" class="flex flex-wrap gap-1.5 text-xs text-slate-800"></div>
+          </div>
+        </div>
+
+        <div id="modal-history-section" class="hidden space-y-2.5">
+          <h4 class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Berufserfahrung</h4>
+          <div id="modal-history" class="space-y-2"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-emerald-50/50 border border-emerald-200/80 rounded-xl p-4">
+            <h4 class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800 mb-2">Stärken</h4>
+            <ul id="modal-strengths" class="space-y-1 text-[13px] text-emerald-950"></ul>
+          </div>
+          <div class="bg-amber-50/50 border border-amber-200/80 rounded-xl p-4">
+            <h4 class="text-[11px] font-semibold uppercase tracking-wider text-amber-800 mb-2">Offene Punkte</h4>
+            <ul id="modal-gaps" class="space-y-1 text-[13px] text-amber-950"></ul>
+          </div>
+        </div>
+
+        <div class="border-t border-[#e6e8ec] pt-4 space-y-3">
+          <h4 class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Dokumente</h4>
+          <div id="modal-documents" class="flex flex-wrap gap-2"></div>
+          <div id="modal-add-docs-dropzone"
+            class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl border border-dashed border-slate-300 hover:border-indigo-400 bg-slate-50/70 hover:bg-indigo-50/40 cursor-pointer transition-all">
+            <input id="modal-add-docs-input" type="file" accept="application/pdf,.pdf" multiple class="hidden" />
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+              </span>
+              <div class="min-w-0">
+                <span class="block text-xs font-semibold text-slate-800">Weitere PDFs hinzufügen &amp; neu bewerten</span>
+                <span class="block text-[11px] text-slate-500 truncate">Lebenslauf, Zertifikate, Motivationsschreiben oder Arbeitszeugnisse</span>
+              </div>
+            </div>
+            <span class="text-[11px] font-semibold text-indigo-600 shrink-0">PDFs wählen</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Inline PDF-Vorschau -->
+      <div id="modal-panel-pdf" class="hidden p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div id="modal-pdf-doc-tabs" class="flex flex-wrap gap-1.5"></div>
+          <button id="modal-pdf-open-new" type="button"
+            class="h-8 px-3.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 border border-[#e6e8ec] text-xs font-medium transition">
+            Neuer Tab
+          </button>
+        </div>
+        <div id="modal-pdf-blind-guard" class="hidden rounded-xl border border-[#e6e8ec] bg-slate-50 p-8 text-center space-y-3">
+          <h5 class="text-sm font-semibold text-slate-900">Blind-Screening aktiv</h5>
+          <button id="modal-pdf-blind-reveal" type="button"
+            class="h-8 px-4 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+            Original-PDF einblenden
+          </button>
+        </div>
+        <div id="modal-pdf-empty" class="hidden rounded-xl border border-[#e6e8ec] bg-slate-50 p-8 text-center text-[13px] text-slate-500">
+          Keine PDF-Vorschau verfügbar.
+        </div>
+        <iframe id="modal-pdf-frame" title="PDF-Vorschau" class="w-full h-[540px] rounded-xl border border-[#e6e8ec] bg-slate-100"></iframe>
+      </div>
+
+      <!-- Tab 3: Human-in-the-Loop & Scorecard -->
+      <div id="modal-panel-human" class="hidden p-6 space-y-5">
+        <div class="space-y-4 bg-slate-50 border border-[#e6e8ec] rounded-xl p-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#e6e8ec]">
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">HR-Rating</label>
+            <div id="modal-star-rating" class="flex items-center gap-1.5">
+              <button type="button" data-star="1" class="hr-star-btn text-2xl text-slate-300 hover:scale-110 transition">★</button>
+              <button type="button" data-star="2" class="hr-star-btn text-2xl text-slate-300 hover:scale-110 transition">★</button>
+              <button type="button" data-star="3" class="hr-star-btn text-2xl text-slate-300 hover:scale-110 transition">★</button>
+              <button type="button" data-star="4" class="hr-star-btn text-2xl text-slate-300 hover:scale-110 transition">★</button>
+              <button type="button" data-star="5" class="hr-star-btn text-2xl text-slate-300 hover:scale-110 transition">★</button>
+              <span id="modal-star-label" class="ml-1 text-xs font-semibold text-slate-600 tnum">0/5</span>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">Interview-Scorecard</label>
+            <div id="modal-scorecard" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="human-status-select" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+              Status
+            </label>
+            <select id="human-status-select"
+              class="w-full px-3 py-2 rounded-xl bg-white border border-[#e6e8ec] text-[13px] text-slate-900 focus:outline-none focus:border-indigo-400">
+              <option value="KI-Vorschlag">KI-Vorschlag</option>
+              <option value="Vorauswahl">Vorauswahl</option>
+              <option value="Interview">Interview</option>
+              <option value="Angebot">Angebot</option>
+              <option value="Eingestellt">Eingestellt</option>
+              <option value="Warteliste">Warteliste</option>
+              <option value="Abgelehnt">Abgelehnt</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="human-category-select" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+              Ordner
+            </label>
+            <select id="human-category-select"
+              class="w-full px-3 py-2 rounded-xl bg-white border border-[#e6e8ec] text-[13px] text-slate-900 focus:outline-none focus:border-indigo-400">
+              <option value="top-kandidaten">Top-Kandidaten</option>
+              <option value="nachpruefung">Nachprüfung</option>
+              <option value="absage">Absage</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="human-score-input" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+              Score (0–100)
+            </label>
+            <input id="human-score-input" type="number" min="0" max="100"
+              class="w-full px-3 py-2 rounded-xl bg-white border border-[#e6e8ec] text-[13px] text-slate-900 tnum focus:outline-none focus:border-indigo-400" />
+          </div>
+        </div>
+
+        <div>
+          <label for="human-notes-input" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+            Notizen
+          </label>
+          <div id="human-notes-blind-notice" class="hidden rounded-xl border border-violet-200 bg-violet-50/70 p-3 text-xs text-violet-950 space-y-1 mb-2">
+            <p class="font-semibold text-violet-800">Blind-Modus aktiv</p>
+            <p id="human-notes-blind-preview" class="text-slate-700 whitespace-pre-wrap"></p>
+          </div>
+          <textarea id="human-notes-input" rows="3" placeholder="Notizen…"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#e6e8ec] text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-400"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#e6e8ec]">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="re-evaluate-btn" type="button"
+              class="h-9 px-4 rounded-full bg-white hover:bg-slate-50 border border-[#e6e8ec] text-xs font-medium text-slate-700 transition">
+              Neu bewerten
+            </button>
+            <button id="delete-candidate-btn" type="button"
+              class="h-9 px-4 rounded-full bg-white hover:bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700 transition">
+              Profil löschen
+            </button>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="human-save-feedback" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 hidden">Gespeichert</span>
+            <button id="save-human-btn" type="button"
+              class="h-9 px-5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-[13px] font-semibold text-white transition">
+              Speichern
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-[#e6e8ec] space-y-2">
+          <h4 class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Verlauf</h4>
+          <div id="modal-activity-log" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Rai Assistent -->
+      <div id="modal-panel-rai" class="hidden p-6 space-y-4">
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-rai-mode="interview_questions"
+            class="modal-rai-btn h-8 px-3.5 rounded-full bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">
+            Interviewfragen
+          </button>
+          <button type="button" data-rai-mode="invite_email"
+            class="modal-rai-btn h-8 px-3.5 rounded-full bg-white border border-[#e6e8ec] text-slate-700 text-xs font-medium hover:bg-slate-50 transition">
+            Einladung
+          </button>
+          <button type="button" data-rai-mode="reject_email"
+            class="modal-rai-btn h-8 px-3.5 rounded-full bg-white border border-[#e6e8ec] text-slate-700 text-xs font-medium hover:bg-slate-50 transition">
+            Absage
+          </button>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="modal-rai-question" type="text" placeholder="Frage zu diesem Kandidaten…"
+            class="flex-1 px-3.5 py-2 rounded-xl border border-[#e6e8ec] text-[13px] focus:outline-none focus:border-indigo-400" />
+          <button id="modal-rai-ask-btn" type="button"
+            class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">
+            Fragen
+          </button>
+        </div>
+
+        <div id="modal-rai-output" class="hidden bg-slate-50 border border-[#e6e8ec] rounded-xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-700">Rai</span>
+            <button id="modal-rai-copy" type="button" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-white border border-[#e6e8ec] text-slate-700 hover:bg-slate-100">Kopieren</button>
+          </div>
+          <div id="modal-rai-answer" class="text-[13px] text-slate-800 leading-relaxed space-y-1.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kandidaten-Vergleichs-Modal -->
+  <div id="compare-modal" class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white border border-[#e6e8ec] rounded-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-modal-in">
+      <div class="p-5 border-b border-[#e6e8ec] flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Kandidaten-Vergleich</h3>
+        <button id="compare-modal-close" type="button" class="text-slate-400 hover:text-slate-700 text-2xl leading-none px-2 rounded-lg hover:bg-slate-100">&times;</button>
+      </div>
+      <div id="compare-modal-body" class="p-6 overflow-x-auto"></div>
+    </div>
+  </div>
+
+  <!-- Lösch-Bestätigungsdialog -->
+  <div id="confirm-delete-modal" class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white border border-[#e6e8ec] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-modal-in">
+      <div class="flex items-start gap-3">
+        <span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+          </svg>
+        </span>
+        <div class="min-w-0">
+          <h3 id="confirm-delete-title" class="text-sm font-bold text-slate-900">Kandidat löschen?</h3>
+          <p id="confirm-delete-text" class="text-xs text-slate-600 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#e6e8ec]">
+        <button id="confirm-delete-cancel" type="button"
+          class="h-8 px-4 rounded-full bg-white hover:bg-slate-50 border border-[#e6e8ec] text-xs font-medium text-slate-700 transition">
+          Abbrechen
+        </button>
+        <button id="confirm-delete-submit" type="button"
+          class="h-8 px-4 rounded-full bg-rose-600 hover:bg-rose-700 text-xs font-semibold text-white transition">
+          Endgültig löschen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script src="/static/app.js?v=7"></script>
+</body>
+</html>
