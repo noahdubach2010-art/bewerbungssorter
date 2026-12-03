@@ -48,7 +48,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "applications" {
   }
 }
 
-resource "aws_s3_object" "folders" {
+resource "terraform_data" "folders" {
   for_each = toset([
     "eingang/",
     "top-kandidaten/",
@@ -57,9 +57,15 @@ resource "aws_s3_object" "folders" {
     "fehler/"
   ])
 
-  bucket  = data.aws_s3_bucket.applications.id
-  key     = each.value
-  content = ""
+  input = {
+    bucket = data.aws_s3_bucket.applications.id
+    key    = each.value
+    region = var.aws_region
+  }
+
+  provisioner "local-exec" {
+    command = "aws s3api put-object --bucket ${self.input.bucket} --key ${self.input.key} --region ${self.input.region}"
+  }
 }
 
 data "archive_file" "webapp_zip" {
